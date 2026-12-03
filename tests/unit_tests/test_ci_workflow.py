@@ -58,7 +58,7 @@ class CIWorkflowAlignmentTest(unittest.TestCase):
     def test_ci_covers_linux_and_macos(self):
         workflow_text = WORKFLOW_PATH.read_text(encoding="utf-8")
         self.assertIn("ubuntu-latest", workflow_text)
-        self.assertIn("macos-14", workflow_text)
+        self.assertIn("macos-15", workflow_text)
         self.assertIn("matrix.os", workflow_text)
 
     def test_ci_fetches_county_geometry_before_packaging(self):
