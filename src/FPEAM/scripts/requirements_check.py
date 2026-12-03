@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-FPEAM
 try:
     import configobj  # noqa: F401 -- availability probe only
 except (ImportError, ImportWarning):

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-FPEAM
 """
 EmissionFactorProviders — pluggable emission-rate providers.
 

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-FPEAM
 """Focused tests for FPEAM.Data base class validation flow.
 
 Covers the regression fixed in `Data.__init__` where:

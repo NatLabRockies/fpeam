@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-FPEAM
 import networkx as nx
 import numpy as np
 import pandas as pd
@@ -7,6 +8,10 @@ from scipy.spatial import cKDTree
 from FPEAM import utils
 
 LOGGER = utils.logger(name=__name__)
+
+
+class RouteNotFoundError(RuntimeError):
+    """Raised when the configured road graph cannot connect a requested route."""
 
 
 class Router(object):
@@ -60,7 +65,21 @@ class Router(object):
         if from_node is None or to_node is None:
             raise ValueError("start or end node is undefined")
 
-        _path = self.algorithm(self.Graph, from_node, to_node)[1]
+        try:
+            _path = self.algorithm(self.Graph, from_node, to_node)[1]
+        except (nx.NetworkXNoPath, nx.NodeNotFound) as error:
+            raise RouteNotFoundError(
+                "No route could be found from {start} (node {from_node}) to "
+                "{end} (node {to_node}). Verify the production and destination "
+                "coordinates and the transportation graph. To use a fixed "
+                "distance instead, disable the routing engine and set "
+                "vmt_short_haul explicitly.".format(
+                    start=tuple(start),
+                    from_node=from_node,
+                    end=tuple(end),
+                    to_node=to_node,
+                )
+            ) from error
 
         _route = pd.DataFrame(_path, columns=["start_node"], dtype=int)
         _route["end_node"] = _route["start_node"].shift(-1)

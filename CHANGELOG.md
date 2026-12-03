@@ -1,8 +1,41 @@
-2026-07-23 (unreleased)
------------------------
+v2.6.0
+------
 * refresh stale MOVES defaults to MOVES5 (moves_database -> movesdb20241112,
   moves_version -> MOVES5, moves_path -> C:/MOVES5.0) in moves.spec and the GUI
   prefill defaults; NONROAD defaults and skipdomaindatabasevalidation unchanged
+* preserve feedstocks that have no loss-factor row by assuming 0% loss and
+  logging a warning; apply the same rule in result collection, FugitiveDust,
+  and MOVES operational-frame/run preparation (issue #192)
+* replace raw graph-library failures for disconnected transportation routes
+  with an actionable error that reports the coordinates, snapped nodes, and
+  documented fixed-distance alternative (issue #193)
+* add a bundled, database-free `fpeam --example OUTPUT_DIR` reviewer workflow,
+  update package metadata for Python 3.11+, include the InMAP boundary resource,
+  and move the unmaintained PyQt GUI dependency to an optional extra
+* validate shared scenario/output settings without spurious module warnings and
+  run the full test plus installed-wheel example gates on Linux and macOS
+* retain the original FPEAM license and add citation, contribution,
+  governance, conduct, security, and contributor records
+* add a checked SoftwareX ammonia application with 2,796 county results,
+  archived source tables, deterministic figures, complete provenance,
+  SHA-256 integrity records, and a four-county command-line reviewer case
+* correct the application normalization to weight only dry-short-ton
+  production rows rather than mixing production, acreage, and yield
+* add tiered release coverage gates and direct contract, orchestration, and
+  numerical regression tests for the optional MOVES and NONROAD adapters
+* correct short-ton/metric-ton conversion factors used by NONROAD
+  postprocessing and replace removed NumPy scalar aliases
+* retain MOVES start and hotelling emissions in the final spatial aggregation
+  and use farm-gate, loss-adjusted feedstock mass for truck-trip calculations
+* make cached MOVES reads time-specific, require both distance and per-vehicle
+  results, avoid modifying shared cache tables, and skip database creation for
+  fully cached scenarios
+* select representative MOVES counties by farm-gate mass and preserve the
+  correct county or feedstock association in every run-selection mode
+
+* add native Linux and macOS execution paths for MOVES and NONROAD
+* add independent work units and integrity-checked collection
+* document the BC1060 inventory and verify the calculation inputs
 
 2019-10-28 (v2.5.0)
 -------------------

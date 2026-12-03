@@ -2,6 +2,9 @@
 # run identifier; defaults to FPEAM scenario name
 scenario_name = string()
 
+# output directory supplied by the FPEAM orchestrator
+project_path = filepath
+
 
 ### MOVES execution options
 
@@ -53,6 +56,9 @@ moves_path = filepath(default='C:/MOVES5.0')
 ## root of the MOVES source build tree (macOS/Linux: ~/dev/epa/EPA_MOVES_Model)
 ## ignored on Windows (moves_path is used instead)
 moves_home = string(default='')
+
+## optional worker configuration for an integrated MOVES worker on macOS/Linux
+moves_worker_config = string(default='')
 
 
 ### MySQL options

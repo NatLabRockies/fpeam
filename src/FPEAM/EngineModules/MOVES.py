@@ -1,6 +1,9 @@
+# SPDX-License-Identifier: LicenseRef-FPEAM
 import os
 import platform
+import shutil
 import subprocess
+from contextlib import contextmanager
 
 import numpy as np
 import pandas as pd
@@ -11,6 +14,7 @@ from lxml.builder import E
 from FPEAM import utils
 from .Module import Module
 from ..Data import RegionFipsMap
+from ..loss_factors import aggregate_remaining_fraction
 
 
 LOGGER = utils.logger(name=__name__)
@@ -24,15 +28,35 @@ def _get_homebrew_prefix():
     _env = os.environ.get("HOMEBREW_PREFIX")
     if _env:
         return _env
-    if not _IS_WINDOWS:
+    if platform.system() == "Darwin":
         try:
             return subprocess.check_output(["brew", "--prefix"], text=True).strip()
-        except (subprocess.CalledProcessError, FileNotFoundError):
+        except (subprocess.CalledProcessError, OSError):
             pass
     return ""
 
 
 _HOMEBREW_PREFIX = _get_homebrew_prefix()
+
+
+def _resolve_java_home(env, homebrew_prefix):
+    """Resolve a Java home from configuration, Homebrew, or the active PATH."""
+    configured_home = env.get("JAVA_HOME")
+    if configured_home:
+        return configured_home
+
+    if homebrew_prefix:
+        return os.path.join(
+            homebrew_prefix,
+            "opt/openjdk@17/libexec/openjdk.jdk/Contents/Home",
+        )
+
+    java_exe = shutil.which("java", path=env.get("PATH"))
+    if java_exe is None:
+        raise FileNotFoundError(
+            "Java was not found. Set JAVA_HOME or add a Java executable to PATH."
+        )
+    return os.path.dirname(os.path.dirname(os.path.realpath(java_exe)))
 
 
 def _build_macos_classpath(moves_home):
@@ -83,7 +107,41 @@ def _build_macos_classpath(moves_home):
     return sep.join(os.path.join(moves_home, e) for e in entries)
 
 
-def _run_moves_command(flag, mrs_file, moves_home, moves_path, timeout=14400):
+@contextmanager
+def _native_database_port(moves_root, database_port):
+    """Expose the configured port to MOVES native generators for one command."""
+    port = int(database_port)
+    if not 1 <= port <= 65535:
+        raise ValueError("MOVES database port must be between 1 and 65535")
+
+    port_file = os.path.join(moves_root, "MySQL.txt")
+    had_port_file = os.path.exists(port_file)
+    previous = None
+    if had_port_file:
+        with open(port_file, "rb") as stream:
+            previous = stream.read()
+
+    try:
+        with open(port_file, "w", encoding="utf-8", newline="\n") as stream:
+            stream.write(f"{port}\n")
+        yield
+    finally:
+        if had_port_file:
+            with open(port_file, "wb") as stream:
+                stream.write(previous)
+        elif os.path.exists(port_file):
+            os.remove(port_file)
+
+
+def _run_moves_command(
+    flag,
+    mrs_file,
+    moves_home,
+    moves_path,
+    timeout=14400,
+    worker_config=None,
+    database_port=3306,
+):
     """Execute a MOVES command-line invocation cross-platform.
 
     Parameters
@@ -98,6 +156,11 @@ def _run_moves_command(flag, mrs_file, moves_home, moves_path, timeout=14400):
         Path used on Windows (may differ from moves_home).
     timeout : int
         Maximum seconds to wait before raising subprocess.TimeoutExpired.
+    worker_config : str or None
+        Optional MOVES worker configuration used to start an integrated worker
+        for a run invocation. Import invocations do not start workers.
+    database_port : int
+        Port exposed through MOVES ``MySQL.txt`` for native generators.
 
     Raises
     ------
@@ -116,7 +179,8 @@ def _run_moves_command(flag, mrs_file, moves_home, moves_path, timeout=14400):
             r'libs\mysql-connector-java-5.1.17-bin.jar;libs\abbot;%PATH%" '
             r"gov.epa.otaq.moves.master.commandline.MOVESCommandLine {flag} {file}"
         ).format(path=moves_path, flag=flag, file=mrs_file)
-        ret = os.system(cmd)
+        with _native_database_port(moves_path, database_port):
+            ret = os.system(cmd)
         if ret != 0:
             raise subprocess.CalledProcessError(ret, cmd)
     else:
@@ -127,39 +191,40 @@ def _run_moves_command(flag, mrs_file, moves_home, moves_path, timeout=14400):
         # Use the module-level cached prefix to avoid shelling out per county.
         env = os.environ.copy()
         homebrew_prefix = _HOMEBREW_PREFIX
-        java_home = env.get(
-            "JAVA_HOME",
-            os.path.join(homebrew_prefix, "opt/openjdk@17/libexec/openjdk.jdk/Contents/Home"),
-        )
+        java_home = _resolve_java_home(env, homebrew_prefix)
         env["JAVA_HOME"] = java_home
-        env["PATH"] = (
-            os.path.join(java_home, "bin")
-            + os.pathsep
-            + os.path.join(homebrew_prefix, "bin")
-            + os.pathsep
-            + os.path.join(homebrew_prefix, "sbin")
-            + os.pathsep
-            + env.get("PATH", "")
-        )
+        path_entries = [os.path.join(java_home, "bin")]
+        if homebrew_prefix:
+            path_entries.extend(
+                [
+                    os.path.join(homebrew_prefix, "bin"),
+                    os.path.join(homebrew_prefix, "sbin"),
+                ]
+            )
+        path_entries.append(env.get("PATH", ""))
+        env["PATH"] = os.pathsep.join(path_entries)
 
         java_exe = os.path.join(java_home, "bin", "java")
 
         LOGGER.info("MOVES command: %s %s %s (cwd=%s)", java_exe, flag, mrs_file, moves_home)
-        result = subprocess.run(
-            [
-                java_exe,
-                "-Xmx512M",
-                "-cp",
-                cp,
-                "gov.epa.otaq.moves.master.commandline.MOVESCommandLine",
-                flag,
-                mrs_file,
-            ],
-            cwd=moves_home,
-            env=env,
-            capture_output=False,
-            timeout=timeout,
-        )
+        command = [
+            java_exe,
+            "-Xmx512M",
+            "-cp",
+            cp,
+            "gov.epa.otaq.moves.master.commandline.MOVESCommandLine",
+        ]
+        if flag == "-r" and worker_config:
+            command.append(f"-workerconfig={worker_config}")
+        command.extend((flag, mrs_file))
+        with _native_database_port(moves_home, database_port):
+            result = subprocess.run(
+                command,
+                cwd=moves_home,
+                env=env,
+                capture_output=False,
+                timeout=timeout,
+            )
         if result.returncode != 0:
             raise subprocess.CalledProcessError(
                 result.returncode, f"java MOVESCommandLine {flag} {mrs_file}"
@@ -244,6 +309,8 @@ class MOVES(Module):
         self.moves_home = (
             os.path.expanduser(_moves_home_cfg) if _moves_home_cfg else self.moves_path
         )
+        _worker_config = (self.config.get("moves_worker_config") or "").strip()
+        self.moves_worker_config = os.path.expanduser(_worker_config) if _worker_config else None
         self.moves_datafiles_path = self.config.get("moves_datafiles_path")
 
         # file-specific input directories - combine paths from config with
@@ -289,6 +356,7 @@ class MOVES(Module):
 
         # machine where MOVES output db lives
         self.db_host = self.config.get("moves_db_host")
+        self.db_port = self.config.get("moves_db_port")
 
         # user input - get toggle for running moves by state-level fips
         # finds FIPS with highest total (summed across feedstocks)
@@ -1332,7 +1400,10 @@ class MOVES(Module):
         # Create XML element tree for MOVES input database information
 
         # XML for database selection
-        databasesel = etree.Element("databaseselection", servername=self.db_host)
+        databasesel = etree.Element(
+            "databaseselection",
+            servername=self.db_host,
+        )
         databasesel.set("databasename", self.db_in)
 
         # Create XML element tree for MOVES vehicle age distribution
@@ -1620,12 +1691,13 @@ class MOVES(Module):
         etree.SubElement(outputemissions, "regclassid", selected="false")
 
         # Create XML element tree for MOVES output database information
-        outputdatabase = etree.Element("outputdatabase", servername=self.db_host)
+        database_server = self.db_host
+        outputdatabase = etree.Element("outputdatabase", servername=database_server)
         outputdatabase.set("databasename", self.moves_output_db)
         outputdatabase.set("description", "")
 
         # Create XML element tree for MOVES input database information
-        scaleinput = etree.Element("scaleinputdatabase", servername=self.db_host)
+        scaleinput = etree.Element("scaleinputdatabase", servername=database_server)
         scaleinput.set(
             "databasename",
             "fips_{fips}_{year}_{version}_in".format(
@@ -1863,40 +1935,35 @@ class MOVES(Module):
         :return: list of FIPS for which MOVES results already exist
         """
 
-        def _get_results_fips(moves_output_db, year, month, day):
-            # @TODO: this should probably also look at ratepervehicle to make sure each FIPS is in both tables
-
+        def _get_results_fips(table):
             kvals = {
-                "moves_output_db": moves_output_db,
-                "year": year,
-                "month": tuple(month),
-                "day": day,
+                "moves_output_db": self.moves_output_db,
+                "table": table,
+                "year": self.year,
+                "month": ", ".join(str(value) for value in self.month),
+                "day": self.day,
             }
-            _results_fips_sql = """SELECT DISTINCT LEFT(dist_table.MOVESScenarioID, 5) AS fips
-                FROM {moves_output_db}.rateperdistance AS dist_table
-                  INNER JOIN (SELECT DISTINCT LEFT(dist.MOVESScenarioID, 5) AS fips, MOVESRunID
-                              FROM {moves_output_db}.rateperdistance dist
-                        INNER JOIN (SELECT LEFT(MOVESScenarioID, 5) AS fips, MOVESScenarioID, MAX(MOVESRunID) AS max_id
-                                    FROM {moves_output_db}.rateperdistance
-                                    GROUP BY LEFT(MOVESScenarioID, 5)) q
-                                ON dist.MOVESRunID = q.max_id
-	    							AND LEFT(dist.MOVESScenarioID, 5) = LEFT(q.MOVESScenarioID, 5)) runid_filter
-                      ON dist_table.MOVESRunID =
-                      runid_filter.MOVESRunID
-                WHERE dist_table.yearID = {year} AND dist_table.monthID IN {month}
-                 AND dist_table.dayID = {day};""".format(**kvals)
+            query = """SELECT DISTINCT LEFT(results.MOVESScenarioID, 5) AS fips
+                FROM {moves_output_db}.{table} AS results
+                INNER JOIN (
+                    SELECT LEFT(MOVESScenarioID, 5) AS fips,
+                           MAX(MOVESRunID) AS max_id
+                    FROM {moves_output_db}.{table}
+                    WHERE yearID = {year}
+                      AND monthID IN ({month})
+                      AND dayID = {day}
+                    GROUP BY LEFT(MOVESScenarioID, 5)
+                ) AS latest
+                  ON results.MOVESRunID = latest.max_id
+                 AND LEFT(results.MOVESScenarioID, 5) = latest.fips
+                WHERE results.yearID = {year}
+                  AND results.monthID IN ({month})
+                  AND results.dayID = {day};""".format(**kvals)
+            return set(pd.read_sql(query, self.conn).fips.dropna().astype(str))
 
-            _fips_cached = pd.read_sql(_results_fips_sql, self.conn)
-
-            return _fips_cached
-
-        _results = _get_results_fips(
-            moves_output_db=self.moves_output_db, year=self.year, month=self.month, day=self.day
-        )
-
-        _fips_cached = _results.fips.tolist()
-
-        return _fips_cached
+        distance_fips = _get_results_fips("rateperdistance")
+        vehicle_fips = _get_results_fips("ratepervehicle")
+        return sorted(distance_fips & vehicle_fips)
 
     def postprocess(self):
         """
@@ -1909,10 +1976,6 @@ class MOVES(Module):
 
         LOGGER.info("Retrieving MOVES output")
 
-        # list of MOVES output tables that are currently used for
-        # transportation
-        _moves_table_list = ["ratePerDistance", "ratePerVehicle"]
-
         # initialize kvals dict for SQL statement formatting
         kvals = dict()
         kvals["moves_database"] = self.moves_database
@@ -1921,31 +1984,6 @@ class MOVES(Module):
         kvals["year"] = self.year
         kvals["month"] = ", ".join([str(_) for _ in self.month])
         kvals["day"] = self.day
-
-        # some minor changes to the SQL tables in _moves_table_list
-        _moves_cursor = self.conn.cursor()
-
-        for _table in _moves_table_list:
-            _add_fips_sql = """ALTER TABLE {moves_output_db}.{t}
-                                ADD COLUMN fips char(5);""".format(t=_table, **kvals)
-
-            _update_fips_sql = """UPDATE {moves_output_db}.{t}
-                    SET fips = LEFT(MOVESScenarioID, 5);""".format(t=_table, **kvals)
-
-            # test if the table already has a fips column; if so, go to update
-            # table; if not, create the fips column
-            try:
-                LOGGER.info("Adding fips column to {t}".format(t=_table))
-                _moves_cursor.execute(_add_fips_sql)
-
-            except pymysql.err.OperationalError:
-                pass
-
-            LOGGER.info("Updating fips column to {t}".format(t=_table))
-            _moves_cursor.execute(_update_fips_sql)
-
-        # close cursor after updating both tables
-        _moves_cursor.close()
 
         # pull in rows from the ratePerDistance table, subsetting to grab
         # only the most recent runs for each FIPS in the table
@@ -1969,17 +2007,17 @@ class MOVES(Module):
                                                       roadTypeID,
                                                       avgSpeedBinID,
                                                       ratePerDistance,
-                                                      dist_table.fips
+                                                      LEFT(dist_table.MOVESScenarioID, 5) AS fips
               FROM {moves_output_db}.rateperdistance AS dist_table
-                INNER JOIN (SELECT distinct dist.fips, MOVESRunID
-                            FROM {moves_output_db}.rateperdistance dist
-                      INNER JOIN (SELECT fips, MAX(MOVESRunID) AS max_id
-                                  FROM {moves_output_db}.rateperdistance
-                                  GROUP BY fips) q
-                              ON dist.MOVESRunID = q.max_id
-                                  AND dist.fips = q.fips) runid_filter
-                    ON dist_table.MOVESRunID =
-                    runid_filter.MOVESRunID
+                INNER JOIN (
+                    SELECT LEFT(MOVESScenarioID, 5) AS fips,
+                           MAX(MOVESRunID) AS max_id
+                    FROM {moves_output_db}.rateperdistance
+                    WHERE yearID = {year} AND monthID IN ({month}) AND dayID = {day}
+                    GROUP BY LEFT(MOVESScenarioID, 5)
+                ) runid_filter
+                    ON dist_table.MOVESRunID = runid_filter.max_id
+                    AND LEFT(dist_table.MOVESScenarioID, 5) = runid_filter.fips
               WHERE dist_table.yearID = {year} AND dist_table.monthID IN ({month})
                AND dist_table.dayID = {day};""".format(**kvals)
 
@@ -2012,16 +2050,17 @@ class MOVES(Module):
                                                 fuelTypeID,
                                                 modelYearID,
                                                 ratePerVehicle,
-                                                veh_table.fips
+                                                LEFT(veh_table.MOVESScenarioID, 5) AS fips
         FROM  {moves_output_db}.ratepervehicle AS veh_table
-            INNER JOIN (SELECT distinct veh.fips, MOVESRunID
-                        FROM {moves_output_db}.ratepervehicle veh
-            INNER JOIN (SELECT fips, MAX(MOVESRunID) AS max_id
-                        FROM {moves_output_db}.ratepervehicle
-                        GROUP BY fips) q
-                    ON veh.MOVESRunID = q.max_id
-                        AND veh.fips = q.fips) runid_filter
-                ON veh_table.MOVESRunID = runid_filter.MOVESRunID
+            INNER JOIN (
+                SELECT LEFT(MOVESScenarioID, 5) AS fips,
+                       MAX(MOVESRunID) AS max_id
+                FROM {moves_output_db}.ratepervehicle
+                WHERE yearID = {year} AND monthID IN ({month}) AND dayID = {day}
+                GROUP BY LEFT(MOVESScenarioID, 5)
+            ) runid_filter
+                ON veh_table.MOVESRunID = runid_filter.max_id
+                AND LEFT(veh_table.MOVESScenarioID, 5) = runid_filter.fips
               WHERE veh_table.yearID = {year} AND veh_table.monthID IN ({month}) 
               AND veh_table.dayID = {day};""".format(**kvals)
 
@@ -2032,6 +2071,21 @@ class MOVES(Module):
         _ratepervehicle = _ratepervehicle_all.loc[
             _ratepervehicle_filter, _ratepervehicle_all.columns
         ]
+
+        missing_rate_tables = [
+            table_name
+            for table_name, frame in (
+                ("rateperdistance", _rateperdistance),
+                ("ratepervehicle", _ratepervehicle),
+            )
+            if frame.empty
+        ]
+        if missing_rate_tables:
+            requested_fips = sorted(self.moves_run_list.MOVES_run_fips.astype(str).unique())
+            raise RuntimeError(
+                "MOVES output database contains no rows for requested FIPS "
+                f"{', '.join(requested_fips)} in {', '.join(missing_rate_tables)}"
+            )
 
         LOGGER.debug("Postprocessing MOVES output")
 
@@ -2254,6 +2308,13 @@ class MOVES(Module):
             _start_hotel_emissions["ratePerVehicle"], errors="coerce"
         ) * pd.to_numeric(_start_hotel_emissions["trips"], errors="coerce")
 
+        # Start and hotelling emissions occur at the trip origin. Populate the
+        # common spatial key before concatenation so the final groupby retains
+        # these rows instead of dropping a missing region_transportation value.
+        _start_hotel_emissions["region_transportation"] = _start_hotel_emissions[
+            "region_production"
+        ]
+
         # append the run emissions with the start and hotelling emissions
         _transportation_emissions = pd.concat(
             [
@@ -2278,6 +2339,7 @@ class MOVES(Module):
                         "region_destination",
                         "feedstock",
                         "tillage_type",
+                        "region_transportation",
                         "pollutant",
                         "pollutant_amount",
                         "source_lon",
@@ -2368,20 +2430,15 @@ class MOVES(Module):
         ).sum()
 
         # Apply on-farm feedstock loss factors
-        _lf = self.feedstock_loss_factors.copy()
-        # Ensure numeric types — pandas 2.x+ requires explicit conversion for eval
-        _lf["dry_matter_loss"] = pd.to_numeric(_lf["dry_matter_loss"], errors="coerce").fillna(0.0)
-        _lf["dry_matter_remaining"] = 1.0 - _lf["dry_matter_loss"]
-        _lf_fg = _lf[_lf.supply_chain_stage.isin(["farm gate"])]
-        _lf_agg = (
-            _lf_fg.groupby("feedstock", as_index=False)["dry_matter_remaining"]
-            .prod(numeric_only=True)
-            .rename(columns={"dry_matter_remaining": "dry_matter_remaining"})
+        _lf_agg = aggregate_remaining_fraction(
+            self.feedstock_loss_factors,
+            feedstocks=_prod_by_fips_feed["feedstock"],
+            stages={"farm gate"},
+            context="farm-gate",
         )
-        _prod_by_fips_feed = _prod_by_fips_feed.merge(_lf_agg, on="feedstock", how="left")
-        _prod_by_fips_feed["dry_matter_remaining"] = _prod_by_fips_feed[
-            "dry_matter_remaining"
-        ].fillna(1.0)
+        _prod_by_fips_feed = _prod_by_fips_feed.merge(
+            _lf_agg, on="feedstock", how="left", validate="many_to_one"
+        )
         _prod_by_fips_feed["feedstock_amount"] = (
             pd.to_numeric(_prod_by_fips_feed["feedstock_amount"], errors="coerce")
             * _prod_by_fips_feed["dry_matter_remaining"]
@@ -2455,9 +2512,6 @@ class MOVES(Module):
         :return:
         """
 
-        # create output database
-        self._create_output_database()
-
         # generate a list of FIPS-state combinations for which MOVES
         # will be run
 
@@ -2470,71 +2524,74 @@ class MOVES(Module):
             self.production.feedstock_measure == self.feedstock_measure_type
         ].merge(self.region_fips_map, left_on="region_production", right_on="region")
 
-        # sum all feedstock production within each FIPS (grouping by state just
-        # pulls that column along, it doesn't change the grouping)
-        _prod_by_fips_feed = _prod_merge.groupby(
-            ["fips", "state", "feedstock"], as_index=False
-        ).sum()
-
         # apply feedstock loss factors for on-farm dry matter losses, since
         # trips should be calculated based on farm-gate feedstock amounts
-        self.feedstock_loss_factors["dry_matter_loss"] = pd.to_numeric(
-            self.feedstock_loss_factors["dry_matter_loss"], errors="coerce"
-        ).fillna(0.0)
-        self.feedstock_loss_factors["dry_matter_remaining"] = (
-            1.0 - self.feedstock_loss_factors["dry_matter_loss"]
-        )
-
         # pull out only on-farm feedstock losses
         # @todo the list of on-farm supply chain stages should be user input
-        _loss_factors_farmgate = self.feedstock_loss_factors[
-            self.feedstock_loss_factors.supply_chain_stage.isin(["farm gate"])
-        ]
-
-        # calculate total losses on farm, remove unnecessary columns
-        _loss_factors_farmgate = _loss_factors_farmgate.groupby(["feedstock"], as_index=False)
-        _loss_factors_farmgate = _loss_factors_farmgate.prod(numeric_only=True)[
-            ["feedstock", "dry_matter_remaining"]
-        ]
-
-        # merge loss factors with prod df
-        # @TODO: this ends up empty if no loss factors for feedstock(s) in _loss_factors_farmgate
-        _prod_by_fips_feed = _prod_by_fips_feed.merge(_loss_factors_farmgate, on="feedstock")
-
-        # calculate farmgate feedstock amount by applying loss factors
-        _prod_by_fips_feed["feedstock_amount"] = (
-            _prod_by_fips_feed["feedstock_amount"] * _prod_by_fips_feed["dry_matter_remaining"]
+        _loss_factors_farmgate = aggregate_remaining_fraction(
+            self.feedstock_loss_factors,
+            feedstocks=_prod_merge["feedstock"],
+            stages={"farm gate"},
+            context="farm-gate",
         )
 
-        # remove loss factor column
-        del _prod_by_fips_feed["dry_matter_remaining"]
+        # Apply the loss factor before both county selection and construction
+        # of prod_moves_runs. This keeps the transportation trip calculation
+        # on the same farm-gate mass basis used to select representative runs.
+        _prod_merge = _prod_merge.merge(
+            _loss_factors_farmgate,
+            on="feedstock",
+            how="left",
+            validate="many_to_one",
+        )
+        _prod_merge["feedstock_amount"] = (
+            _prod_merge["feedstock_amount"] * _prod_merge["dry_matter_remaining"]
+        )
+        del _prod_merge["dry_matter_remaining"]
 
-        # find the highest feedstock production by type within each state
-        _max_amts_feed = _prod_by_fips_feed.groupby(["state", "feedstock"], as_index=False).max()
+        # Sum farm-gate production within each FIPS and feedstock. Restrict the
+        # aggregation to the numerical mass column so identifier strings are
+        # never concatenated by pandas groupby.sum().
+        _prod_by_fips_feed = _prod_merge.groupby(["fips", "state", "feedstock"], as_index=False)[
+            "feedstock_amount"
+        ].sum()
 
         if self.moves_by_state:
-            # sum total feedstock production within each fips-state-year combo
-            _amts_by_fips = _prod_by_fips_feed.groupby(["fips", "state"], as_index=False).sum()
-
-            # locate the fips within each state with the highest total
-            # feedstock production
-            _max_amts = _amts_by_fips.groupby(["state"], as_index=False).max()
-
-            # strip out duplicates (shouldn't be any) to create a list of
-            # unique fips-state combos to run MOVES on
-            self.moves_run_list = _max_amts[["fips", "state"]].drop_duplicates()
+            # Select the county with the greatest total farm-gate mass in each
+            # state. Sort by FIPS as a deterministic tie-break rather than
+            # taking independent maxima from the identifier and mass columns.
+            _amts_by_fips = _prod_by_fips_feed.groupby(["fips", "state"], as_index=False)[
+                "feedstock_amount"
+            ].sum()
+            self.moves_run_list = (
+                _amts_by_fips.sort_values(
+                    ["state", "feedstock_amount", "fips"],
+                    ascending=[True, False, True],
+                )
+                .drop_duplicates("state")[["fips", "state"]]
+                .reset_index(drop=True)
+            )
+            merge_left = ["state"]
+            merge_right = ["MOVES_run_state"]
 
         elif self.moves_by_state_and_feedstock:
-            # get a list of unique fips-state-year combos for which MOVES results
-            # are needed, either by running MOVES or retrieving cached data
-            # keep feedstock in there to match results from each MOVES run
-            # to the correct set of feedstock production data
-            self.moves_run_list = _max_amts_feed[["fips", "state", "feedstock"]].drop_duplicates()
+            # Select the greatest-mass county separately for each feedstock and
+            # preserve feedstock as a merge key during postprocessing.
+            self.moves_run_list = (
+                _prod_by_fips_feed.sort_values(
+                    ["state", "feedstock", "feedstock_amount", "fips"],
+                    ascending=[True, True, False, True],
+                )
+                .drop_duplicates(["state", "feedstock"])[["fips", "state", "feedstock"]]
+                .reset_index(drop=True)
+            )
+            merge_left = ["state", "feedstock"]
+            merge_right = ["MOVES_run_state", "feedstock"]
         else:
-            # if neither moves_by_state nor moves_by_state_and_feedstock are True,
-            # the fips-state-year combos come straight from
-            # the production data
+            # Run each production county and retain its own FIPS association.
             self.moves_run_list = _prod_merge[["fips", "state"]].drop_duplicates()
+            merge_left = ["fips", "state"]
+            merge_right = ["MOVES_run_fips", "MOVES_run_state"]
 
         # rename the fips and state columns for easier merging with the
         # production df
@@ -2545,7 +2602,10 @@ class MOVES(Module):
         # merge production with moves run fips and states and save in self
         # for use in postprocessing
         self.prod_moves_runs = _prod_merge.merge(
-            self.moves_run_list, left_on="state", right_on="MOVES_run_state"
+            self.moves_run_list,
+            left_on=merge_left,
+            right_on=merge_right,
+            validate="many_to_one",
         )[
             [
                 "fips",
@@ -2603,6 +2663,10 @@ class MOVES(Module):
         # only go through the setup and run steps if there are fips that
         # need to be run
         if _run_fips.__len__() > 0:
+            # Create output tables only when at least one live MOVES run is
+            # required. Fully cached scenarios remain read-only.
+            self._create_output_database()
+
             # create national datasets only once per FPEAM run
             self._create_national_data()
 
@@ -2631,6 +2695,8 @@ class MOVES(Module):
                         mrs_file=self.xmlimport_filename,
                         moves_home=self.moves_home,
                         moves_path=self.moves_path,
+                        worker_config=None,
+                        database_port=self.config.get("moves_db_port", 3306),
                     )
                 except subprocess.CalledProcessError as e:
                     LOGGER.error("MOVES import failed for FIPS %s: %s", _fips, e)
@@ -2723,6 +2789,8 @@ class MOVES(Module):
                         mrs_file=self.runspec_filename,
                         moves_home=self.moves_home,
                         moves_path=self.moves_path,
+                        worker_config=self.moves_worker_config,
+                        database_port=self.config.get("moves_db_port", 3306),
                     )
                 except subprocess.CalledProcessError as e:
                     LOGGER.error("MOVES run failed for FIPS %s: %s", _fips, e)

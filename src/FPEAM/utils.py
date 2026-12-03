@@ -1,9 +1,32 @@
+# SPDX-License-Identifier: LicenseRef-FPEAM
 """Shared utilities and simple objects"""
 
 import logging
+import re
+from collections.abc import Mapping
 from validate import VdtValueError, ValidateError
 
 LOGGER = logging.getLogger(name=__name__)
+_SECRET_KEY_PARTS = {"credential", "credentials", "pass", "passwd", "password", "secret", "token"}
+
+
+def redact_config(value):
+    """Return a logging-safe copy of nested configuration data."""
+
+    if isinstance(value, Mapping):
+        redacted = {}
+        for key, item in value.items():
+            key_parts = set(re.split(r"[^a-z0-9]+", str(key).lower()))
+            if key_parts & _SECRET_KEY_PARTS:
+                redacted[key] = "<redacted>"
+            else:
+                redacted[key] = redact_config(item)
+        return redacted
+    if isinstance(value, tuple):
+        return tuple(redact_config(item) for item in value)
+    if isinstance(value, list):
+        return [redact_config(item) for item in value]
+    return value
 
 
 def logger(name="FPEAM"):
@@ -97,6 +120,10 @@ def filepath(fpath, max_length=None):
     :param fpath: [string]
     :return: [bool] True on success
     """
+
+    from os import fspath
+
+    fpath = fspath(fpath)
 
     if max_length:
         try:

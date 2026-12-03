@@ -1,6 +1,8 @@
+# SPDX-License-Identifier: LicenseRef-FPEAM
 import os
+import platform
 import shutil
-from subprocess import Popen
+import subprocess
 
 import numpy as np
 import pandas as pd
@@ -13,6 +15,8 @@ from ..Data import RegionFipsMap, StateFipsMap, NONROADEquipment, Irrigation
 from ..IO import DATA_FOLDER
 
 LOGGER = utils.logger(name=__name__)
+
+_IS_WINDOWS = platform.system() == "Windows"
 
 
 class NONROAD(Module):
@@ -258,15 +262,15 @@ class NONROAD(Module):
         if self.encode_names:
             # create single-character codes for feedstocks, tillage types and
             # activities for use in nonroad file name creation
-            _feedstocks = self.prod_equip_merge.feedstock.unique()
-            _feedstocks.sort()
+            _feedstocks = self._sorted_unique_strings(self.prod_equip_merge.feedstock.unique())
             _feedstock_codes = pd.DataFrame(
                 {"feedstock": _feedstocks, "feedstock_code": np.arange(_feedstocks.__len__())}
             )
             _feedstock_codes["feedstock_code"] = "f" + _feedstock_codes["feedstock_code"].map(str)
 
-            _tillage_types = self.prod_equip_merge.tillage_type.unique()
-            _tillage_types.sort()
+            _tillage_types = self._sorted_unique_strings(
+                self.prod_equip_merge.tillage_type.unique()
+            )
             _tillage_type_codes = pd.DataFrame(
                 {
                     "tillage_type": _tillage_types,
@@ -277,8 +281,7 @@ class NONROAD(Module):
                 "tillage_type_code"
             ].map(str)
 
-            _activities = self.prod_equip_merge.activity.unique()
-            _activities.sort()
+            _activities = self._sorted_unique_strings(self.prod_equip_merge.activity.unique())
 
             _activity_codes = pd.DataFrame(
                 {"activity": _activities, "activity_code": np.arange(_activities.__len__())}
@@ -453,6 +456,11 @@ class NONROAD(Module):
     @property
     def equipment(self):
         return self._equipment
+
+    @staticmethod
+    def _sorted_unique_strings(values):
+        """Return deterministically sorted text values from pandas or NumPy arrays."""
+        return np.sort(np.asarray(values, dtype=str))
 
     @equipment.setter
     def equipment(self, value):
@@ -648,6 +656,22 @@ population or land area.  The format is as follows.
                 # write final line of file
                 _alo_file_path.writelines("/END/")
 
+    def _data_file(self, *parts):
+        """Resolve an EPA NONROAD data file without assuming filename case."""
+        current = self.nonroad_path
+        for component in ("data",) + parts:
+            try:
+                entries = os.listdir(current)
+            except OSError:
+                entries = []
+            matches = sorted(entry for entry in entries if entry.casefold() == component.casefold())
+            if not matches:
+                requested = os.path.join(self.nonroad_path, "data", *parts)
+                raise FileNotFoundError("NONROAD data resource not found: %s" % requested)
+            selected = component if component in matches else matches[0]
+            current = os.path.join(current, selected)
+        return current
+
     def create_options_files(self):
         """
         creates options file by filling in a template with values from
@@ -665,71 +689,43 @@ population or land area.  The format is as follows.
             "temp_min": self.temp_min,
             "temp_max": self.temp_max,
             "temp_mean": self.temp_mean,
-            "ALLOC_XREF": os.path.join(self.nonroad_path, "data", "allocate", "allocate.xrf"),
-            "ACTIVITY": os.path.join(self.nonroad_path, "data", "activity", "activity.dat"),
-            "EXH_TECHNOLOGY": os.path.join(self.nonroad_path, "data", "tech", "tech-exh.dat"),
-            "EVP_TECHNOLOGY": os.path.join(self.nonroad_path, "data", "tech", "tech-evp.dat"),
-            "SEASONALITY": os.path.join(self.nonroad_path, "data", "season", "season.dat"),
-            "REGIONS": os.path.join(self.nonroad_path, "data", "season", "season.dat"),
+            "ALLOC_XREF": self._data_file("allocate", "allocate.xrf"),
+            "ACTIVITY": self._data_file("activity", "activity.dat"),
+            "EXH_TECHNOLOGY": self._data_file("tech", "tech-exh.dat"),
+            "EVP_TECHNOLOGY": self._data_file("tech", "tech-evp.dat"),
+            "SEASONALITY": self._data_file("season", "season.dat"),
+            "REGIONS": self._data_file("season", "season.dat"),
             "EPS2_AMS": "",
-            "US_COUNTIES_FIPS": os.path.join(self.nonroad_path, "data", "allocate", "fips.dat"),
+            "US_COUNTIES_FIPS": self._data_file("allocate", "fips.dat"),
             "RETROFIT": "",
-            "National_defaults": os.path.join(self.nonroad_path, "data", "growth", "nation.grw"),
-            "EMFAC_THC_exhaust": os.path.join(self.nonroad_path, "data", "emsfac", "exhthc.emf"),
-            "EMFAC_CO_exhaust": os.path.join(self.nonroad_path, "data", "emsfac", "exhco.emf"),
-            "EMFAC_NOX_exhaust": os.path.join(self.nonroad_path, "data", "emsfac", "exhnox.emf"),
-            "EMFAC_PM_exhaust": os.path.join(self.nonroad_path, "data", "emsfac", "exhpm.emf"),
-            "EMFAC_BSFC": os.path.join(self.nonroad_path, "data", "emsfac", "bsfc.emf"),
-            "EMFAC_Crankcase": os.path.join(self.nonroad_path, "data", "emsfac", "crank.emf"),
-            "EMFAC_Spillage": os.path.join(self.nonroad_path, "data", "emsfac", "spillage.emf"),
-            "EMFAC_Diurnal": os.path.join(self.nonroad_path, "data", "emsfac", "evdiu.emf"),
-            "EMFAC_Tank_Perm": os.path.join(self.nonroad_path, "data", "emsfac", "evtank.emf"),
-            "EMFAC_Non_RM_Hose_Perm": os.path.join(
-                self.nonroad_path, "data", "emsfac", "evhose.emf"
-            ),
-            "EMFAC_RM_Fill_Neck_Perm": os.path.join(
-                self.nonroad_path, "data", "emsfac", "evneck.emf"
-            ),
-            "EMFAC_RM_Supply_Return": os.path.join(
-                self.nonroad_path, "data", "emsfac", "evsupret.emf"
-            ),
-            "EMFAC_RM_Vent_Perm": os.path.join(self.nonroad_path, "data", "emsfac", "evvent.emf"),
-            "EMFAC_Hot_Soaks": os.path.join(self.nonroad_path, "data", "emsfac", "evhotsk.emf"),
-            "EMFAC_RuningLoss": os.path.join(self.nonroad_path, "data", "emsfac", "evrunls.emf"),
-            "DETERIORATE_THC_exhaust": os.path.join(
-                self.nonroad_path, "data", "detfac", "exhthc.det"
-            ),
-            "DETERIORATE_CO_exhaust": os.path.join(
-                self.nonroad_path, "data", "detfac", "exhco.det"
-            ),
-            "DETERIORATE_NOX_exhaust": os.path.join(
-                self.nonroad_path, "data", "detfac", "exhnox.det"
-            ),
-            "DETERIORATE_PM_exhaust": os.path.join(
-                self.nonroad_path, "data", "detfac", "exhpm.det"
-            ),
-            "DETERIORATE_Diurnal": os.path.join(self.nonroad_path, "data", "detfac", "evdiu.det"),
-            "DETERIORATE_Tank_Perm": os.path.join(
-                self.nonroad_path, "data", "detfac", "evtank.det"
-            ),
-            "DETERIORATE_Non_RM_Hose_Perm": os.path.join(
-                self.nonroad_path, "data", "detfac", "evhose.det"
-            ),
-            "DETERIORATE_RM_Fill_Neck_Perm": os.path.join(
-                self.nonroad_path, "data", "detfac", "evneck.det"
-            ),
-            "DETERIORATE_RM_Supply_Return": os.path.join(
-                self.nonroad_path, "data", "detfac", "evsupret.det"
-            ),
-            "DETERIORATE_RM_Vent_Perm": os.path.join(
-                self.nonroad_path, "data", "detfac", "evvent.det"
-            ),
-            "DETERIORATE_Hot_Soaks": os.path.join(
-                self.nonroad_path, "data", "detfac", "evhotsk.det"
-            ),
-            "DETERIORATE_RuningLoss": os.path.join(
-                self.nonroad_path, "data", "detfac", "evrunls.det"
-            ),
+            "National_defaults": self._data_file("growth", "nation.grw"),
+            "EMFAC_THC_exhaust": self._data_file("emsfac", "exhthc.emf"),
+            "EMFAC_CO_exhaust": self._data_file("emsfac", "exhco.emf"),
+            "EMFAC_NOX_exhaust": self._data_file("emsfac", "exhnox.emf"),
+            "EMFAC_PM_exhaust": self._data_file("emsfac", "exhpm.emf"),
+            "EMFAC_BSFC": self._data_file("emsfac", "bsfc.emf"),
+            "EMFAC_Crankcase": self._data_file("emsfac", "crank.emf"),
+            "EMFAC_Spillage": self._data_file("emsfac", "spillage.emf"),
+            "EMFAC_Diurnal": self._data_file("emsfac", "evdiu.emf"),
+            "EMFAC_Tank_Perm": self._data_file("emsfac", "evtank.emf"),
+            "EMFAC_Non_RM_Hose_Perm": self._data_file("emsfac", "evhose.emf"),
+            "EMFAC_RM_Fill_Neck_Perm": self._data_file("emsfac", "evneck.emf"),
+            "EMFAC_RM_Supply_Return": self._data_file("emsfac", "evsupret.emf"),
+            "EMFAC_RM_Vent_Perm": self._data_file("emsfac", "evvent.emf"),
+            "EMFAC_Hot_Soaks": self._data_file("emsfac", "evhotsk.emf"),
+            "EMFAC_RuningLoss": self._data_file("emsfac", "evrunls.emf"),
+            "DETERIORATE_THC_exhaust": self._data_file("detfac", "exhthc.det"),
+            "DETERIORATE_CO_exhaust": self._data_file("detfac", "exhco.det"),
+            "DETERIORATE_NOX_exhaust": self._data_file("detfac", "exhnox.det"),
+            "DETERIORATE_PM_exhaust": self._data_file("detfac", "exhpm.det"),
+            "DETERIORATE_Diurnal": self._data_file("detfac", "evdiu.det"),
+            "DETERIORATE_Tank_Perm": self._data_file("detfac", "evtank.det"),
+            "DETERIORATE_Non_RM_Hose_Perm": self._data_file("detfac", "evhose.det"),
+            "DETERIORATE_RM_Fill_Neck_Perm": self._data_file("detfac", "evneck.det"),
+            "DETERIORATE_RM_Supply_Return": self._data_file("detfac", "evsupret.det"),
+            "DETERIORATE_RM_Vent_Perm": self._data_file("detfac", "evvent.det"),
+            "DETERIORATE_Hot_Soaks": self._data_file("detfac", "evhotsk.det"),
+            "DETERIORATE_RuningLoss": self._data_file("detfac", "evrunls.det"),
             "EXHAUST_BMY_OUT": "",
             "EVAP_BMY_OUT": "",
             "SI_report_file_CSV": os.path.join(self.project_path, "MESSAGES", "NRPOLLUT.csv"),
@@ -1009,7 +1005,7 @@ T4M       1.0       0.02247
         # check that hpMax will not exceed the character limit, and round to
         #  avoid decimal places if so
         if df.hpMax.__str__().__len__() > 5:
-            hpMax_trim = np.int(df.hpMax)
+            hpMax_trim = int(df.hpMax)
         else:
             hpMax_trim = df.hpMax
 
@@ -1022,7 +1018,7 @@ T4M       1.0       0.02247
             "min_hp": df.hpMin,
             "max_hp": hpMax_trim,
             "avg_hp": df.hpAvg,
-            "life": np.int(df.equipment_lifetime),
+            "life": int(df.equipment_lifetime),
             "flag": "DEFAULT",
             "pop": df.equipment_population,
         }
@@ -1036,6 +1032,13 @@ T4M       1.0       0.02247
         _pop_file.writelines(_string_to_write)
 
         return None
+
+    @staticmethod
+    def _population_hp_mask(candidates):
+        """Use EPA's lower-open, upper-closed horsepower bins."""
+        return candidates.equipment_horsepower.gt(candidates.hpMin) & (
+            candidates.equipment_horsepower.le(candidates.hpMax)
+        )
 
     def create_population_files(self):
         """
@@ -1100,9 +1103,7 @@ T4M       1.0       0.02247
         # create horsepower filter based on comparing the equipment hp to hp
         #  bins - this is to avoid multiple entries with different hp
         # ranges for each piece of equipment
-        _hp_filter = (_nr_pop_info_filtered.equipment_horsepower >= _nr_pop_info_filtered.hpMin) & (
-            _nr_pop_info_filtered.equipment_horsepower <= _nr_pop_info_filtered.hpMax
-        )
+        _hp_filter = self._population_hp_mask(_nr_pop_info_filtered)
 
         _nr_pop_info_filtered = _nr_pop_info_filtered[_hp_filter]
 
@@ -1284,12 +1285,37 @@ FIPS       Year  SCC        Equipment Description                    HPmn  HPmx 
             for _file in os.listdir(_batch_path):
                 # add all batch files to the master batch file except for
                 # the master batch file itself
-                if _file.endswith(".bat") & ~_file.startswith(self.model_run_title):
+                if _file.endswith(".bat") and not _file.startswith(self.model_run_title):
                     # get the complete filepath to the batch file
                     kvals["batch_filename"] = os.path.join(_batch_path, _file)
 
                     # write the batch file's line to the master bach file
                     _master_batch_file.writelines("""CALL "{batch_filename}"\n""".format(**kvals))
+
+    def _execute_nonroad(self):
+        """Run the configured NONROAD executable for every generated options file."""
+        if _IS_WINDOWS:
+            self.create_batch_files()
+            subprocess.run(
+                ["cmd", "/c", self.master_batch_filepath],
+                cwd=self.project_path,
+                check=True,
+            )
+            return
+
+        executable = os.path.join(self.nonroad_path, self.nonroad_exe)
+        for row in self.nr_files.itertuples(index=False):
+            options_file = os.path.join(
+                self.project_path,
+                "OPT",
+                row.out_opt_dir_names,
+                row.state_abbreviation + ".opt",
+            )
+            subprocess.run(
+                [executable, options_file],
+                cwd=self.project_path,
+                check=True,
+            )
 
     def postprocess(self):
         """
@@ -1325,14 +1351,14 @@ FIPS       Year  SCC        Equipment Description                    HPmn  HPmx 
                     usecols=[0, 5, 6, 7, 8, 9, 10, 19],
                     names=["fips", "thc", "co", "nox", "co2", "so2", "pm", "fuel"],
                     dtype={
-                        "fips": np.str,
-                        "thc": np.float,
-                        "co": np.float,
-                        "nox": np.float,
-                        "co2": np.float,
-                        "so2": np.float,
-                        "pm": np.float,
-                        "fuel": np.float,
+                        "fips": str,
+                        "thc": float,
+                        "co": float,
+                        "nox": float,
+                        "co2": float,
+                        "so2": float,
+                        "pm": float,
+                        "fuel": float,
                     },
                 )
 
@@ -1344,6 +1370,9 @@ FIPS       Year  SCC        Equipment Description                    HPmn  HPmx 
                 # append the results of this nonroad run to the full nonroad
                 #  output dataframe
                 _nr_out = pd.concat([_nr_out, _to_append], ignore_index=True)
+
+        if _nr_out.empty:
+            raise FileNotFoundError("No NONROAD output files were found for this scenario")
 
         # calculate voc emissions in (short) tons
         _nr_out["voc"] = _nr_out.thc * self.diesel_thc_voc_conversion
@@ -1403,28 +1432,23 @@ FIPS       Year  SCC        Equipment Description                    HPmn  HPmx 
         :return:
         """
 
-        LOGGER.info("creating NONROAD population files")
-        self.create_population_files()  # @TODO: add logger output
-
-        LOGGER.info("creating NONROAD allocation files")
-        self.create_allocate_files()  # @TODO: add logger output
-
-        LOGGER.info("creating NONROAD option files")
-        self.create_options_files()  # @TODO: add logger output
-
-        LOGGER.info("creating NONROAD batch files")
-        self.create_batch_files()  # @TODO: add logger output
-
-        # use Popen to run the master batch file
-        LOGGER.info("executing NONROAD")
-        p = Popen(self.master_batch_filepath)
-        p.wait()
-
         _results = None
         _status = self.status
         _e = None
 
         try:
+            LOGGER.info("creating NONROAD population files")
+            self.create_population_files()
+
+            LOGGER.info("creating NONROAD allocation files")
+            self.create_allocate_files()
+
+            LOGGER.info("creating NONROAD option files")
+            self.create_options_files()
+
+            LOGGER.info("executing NONROAD")
+            self._execute_nonroad()
+
             LOGGER.info("calculating emissions")
             _results = self.postprocess()
         except Exception as e:

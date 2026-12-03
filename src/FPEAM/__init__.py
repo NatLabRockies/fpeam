@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-FPEAM
 import logging
 
 from . import Data as Data

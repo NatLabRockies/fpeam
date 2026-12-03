@@ -1,4 +1,6 @@
-
+# shared run metadata supplied by the FPEAM orchestrator
+scenario_name = string
+project_path = filepath
 
 ## production table identifier (feedstock_measure in production data)
 onfarm_feedstock_measure_type = string(default='harvested')

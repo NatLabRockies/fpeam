@@ -2,15 +2,21 @@ name: tests
 
 on:
   push:
-    branches: [dev, master]
+    branches: [dev, master, main, "release/**"]
   pull_request:
-    branches: [dev, master]
+    branches: [dev, master, main]
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-14]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          lfs: true
 
       - uses: prefix-dev/setup-pixi@v0.8.1
         with:
@@ -25,3 +31,17 @@ jobs:
 
       - name: Run tests
         run: pixi run test
+
+      - name: Build source and wheel distributions
+        run: pixi run python -m build --sdist --wheel --outdir dist
+
+      - name: Verify the installed command-line example
+        shell: bash
+        run: |
+          artifact_dir="$(mktemp -d)"
+          pixi run python -m venv --system-site-packages "$artifact_dir/venv"
+          source "$artifact_dir/venv/bin/activate"
+          pip install --no-deps dist/*.whl
+          fpeam --version
+          fpeam --example "$artifact_dir/results"
+          test -s "$artifact_dir/results/fpeam_example_raw.csv"

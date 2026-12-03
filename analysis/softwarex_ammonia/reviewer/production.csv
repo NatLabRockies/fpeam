@@ -1,0 +1,49 @@
+feedstock,tillage_type,region_production,region_destination,equipment_group,feedstock_measure,unit_numerator,feedstock_amount,unit_denominator,source_lon,source_lat,destination_lon,destination_lat
+corn grain,conventional tillage,17019,17113,7,harvested,acre,190027.4375,,-88.20181,40.14001,-88.8633,40.52038
+corn grain,conventional tillage,17019,17113,7,planted,acre,207554.2188,,-88.20181,40.14001,-88.8633,40.52038
+corn grain,conventional tillage,17019,17113,7,production,dry short ton,811320.4848,,-88.20181,40.14001,-88.8633,40.52038
+corn grain,conventional tillage,17019,17113,7,yield,dry short ton,4.26949,acre,-88.20181,40.14001,-88.8633,40.52038
+corn grain,no tillage,17019,17113,7,harvested,acre,8681.3359,,-88.20181,40.14001,-88.8633,40.52038
+corn grain,no tillage,17019,17113,7,planted,acre,9482.041,,-88.20181,40.14001,-88.8633,40.52038
+corn grain,no tillage,17019,17113,7,production,dry short ton,38115.50663,,-88.20181,40.14001,-88.8633,40.52038
+corn grain,no tillage,17019,17113,7,yield,dry short ton,4.39051,acre,-88.20181,40.14001,-88.8633,40.52038
+corn grain,reduced tillage,17019,17113,7,harvested,acre,62599.7383,,-88.20181,40.14001,-88.8633,40.52038
+corn grain,reduced tillage,17019,17113,7,planted,acre,68373.4922,,-88.20181,40.14001,-88.8633,40.52038
+corn grain,reduced tillage,17019,17113,7,production,dry short ton,274492.54,,-88.20181,40.14001,-88.8633,40.52038
+corn grain,reduced tillage,17019,17113,7,yield,dry short ton,4.38488,acre,-88.20181,40.14001,-88.8633,40.52038
+corn grain,conventional tillage,19169,19083,7,harvested,acre,65301.2461,,-93.46521,42.03554,-93.23263,42.38327
+corn grain,conventional tillage,19169,19083,7,planted,acre,71324.1719,,-93.46521,42.03554,-93.23263,42.38327
+corn grain,conventional tillage,19169,19083,7,production,dry short ton,282111.2532,,-93.46521,42.03554,-93.23263,42.38327
+corn grain,conventional tillage,19169,19083,7,yield,dry short ton,4.32015,acre,-93.46521,42.03554,-93.23263,42.38327
+corn grain,no tillage,19169,19083,7,harvested,acre,3750.7795,,-93.46521,42.03554,-93.23263,42.38327
+corn grain,no tillage,19169,19083,7,planted,acre,4096.7246,,-93.46521,42.03554,-93.23263,42.38327
+corn grain,no tillage,19169,19083,7,production,dry short ton,16668.41033,,-93.46521,42.03554,-93.23263,42.38327
+corn grain,no tillage,19169,19083,7,yield,dry short ton,4.44399,acre,-93.46521,42.03554,-93.23263,42.38327
+corn grain,reduced tillage,19169,19083,7,harvested,acre,82051.2656,,-93.46521,42.03554,-93.23263,42.38327
+corn grain,reduced tillage,19169,19083,7,planted,acre,89619.0938,,-93.46521,42.03554,-93.23263,42.38327
+corn grain,reduced tillage,19169,19083,7,production,dry short ton,364172.7964,,-93.46521,42.03554,-93.23263,42.38327
+corn grain,reduced tillage,19169,19083,7,yield,dry short ton,4.43836,acre,-93.46521,42.03554,-93.23263,42.38327
+corn grain,conventional tillage,20173,05041,8,harvested,acre,25865.9434,,-97.48023,37.69346,-91.30305,33.81824
+corn grain,conventional tillage,20173,05041,8,planted,acre,28251.6367,,-97.48023,37.69346,-91.30305,33.81824
+corn grain,conventional tillage,20173,05041,8,production,dry short ton,81388.05675,,-97.48023,37.69346,-91.30305,33.81824
+corn grain,conventional tillage,20173,05041,8,yield,dry short ton,3.14653,acre,-97.48023,37.69346,-91.30305,33.81824
+corn grain,no tillage,20173,05041,8,harvested,acre,94.3446,,-97.48023,37.69346,-91.30305,33.81824
+corn grain,no tillage,20173,05041,8,planted,acre,99.3101,,-97.48023,37.69346,-91.30305,33.81824
+corn grain,no tillage,20173,05041,8,production,dry short ton,305.35512,,-97.48023,37.69346,-91.30305,33.81824
+corn grain,no tillage,20173,05041,8,yield,dry short ton,3.2366,acre,-97.48023,37.69346,-91.30305,33.81824
+corn grain,reduced tillage,20173,05041,8,harvested,acre,12081.0332,,-97.48023,37.69346,-91.30305,33.81824
+corn grain,reduced tillage,20173,05041,8,planted,acre,13195.3027,,-97.48023,37.69346,-91.30305,33.81824
+corn grain,reduced tillage,20173,05041,8,production,dry short ton,39033.41313,,-97.48023,37.69346,-91.30305,33.81824
+corn grain,reduced tillage,20173,05041,8,yield,dry short ton,3.23097,acre,-97.48023,37.69346,-91.30305,33.81824
+corn grain,conventional tillage,31109,19083,7,harvested,acre,35834.3008,,-96.68726,40.78445,-93.23263,42.38327
+corn grain,conventional tillage,31109,19083,7,planted,acre,39139.4062,,-96.68726,40.78445,-93.23263,42.38327
+corn grain,conventional tillage,31109,19083,7,production,dry short ton,128587.7705,,-96.68726,40.78445,-93.23263,42.38327
+corn grain,conventional tillage,31109,19083,7,yield,dry short ton,3.5884,acre,-96.68726,40.78445,-93.23263,42.38327
+corn grain,no tillage,31109,19083,7,harvested,acre,51241.5547,,-96.68726,40.78445,-93.23263,42.38327
+corn grain,no tillage,31109,19083,7,planted,acre,55967.7109,,-96.68726,40.78445,-93.23263,42.38327
+corn grain,no tillage,31109,19083,7,production,dry short ton,189211.1186,,-96.68726,40.78445,-93.23263,42.38327
+corn grain,no tillage,31109,19083,7,yield,dry short ton,3.69253,acre,-96.68726,40.78445,-93.23263,42.38327
+corn grain,reduced tillage,31109,19083,7,harvested,acre,35031.1797,,-96.68726,40.78445,-93.23263,42.38327
+corn grain,reduced tillage,31109,19083,7,planted,acre,38262.2109,,-96.68726,40.78445,-93.23263,42.38327
+corn grain,reduced tillage,31109,19083,7,production,dry short ton,129156.6024,,-96.68726,40.78445,-93.23263,42.38327
+corn grain,reduced tillage,31109,19083,7,yield,dry short ton,3.6869,acre,-96.68726,40.78445,-93.23263,42.38327

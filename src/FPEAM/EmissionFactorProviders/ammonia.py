@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-FPEAM
 """
 AmmoniaFertilizerProvider
 =========================
@@ -301,9 +302,9 @@ class AmmoniaFertilizerProvider(EmissionFactorProvider):
 
         # Drivers default to the reference condition when context is absent,
         # which makes every modifier exactly 1.0 and returns the base rate.
-        t = _relevant.get("temperature_c", pd.Series(self._t_ref_c, index=_relevant.index))
-        w = _relevant.get("wind_speed_m_s", pd.Series(self._w_ref_m_s, index=_relevant.index))
-        ph = _relevant.get("soil_ph", pd.Series(self._ph_ref, index=_relevant.index))
+        t = _relevant.reindex(columns=["temperature_c"])["temperature_c"].fillna(self._t_ref_c)
+        w = _relevant.reindex(columns=["wind_speed_m_s"])["wind_speed_m_s"].fillna(self._w_ref_m_s)
+        ph = _relevant.reindex(columns=["soil_ph"])["soil_ph"].fillna(self._ph_ref)
 
         if "soil_ph" not in _relevant.columns:
             LOGGER.debug(

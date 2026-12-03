@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-FPEAM
 """Tests for MOVES module XML generation and macOS invocation helpers.
 
 These tests validate the MOVES5 import-file and runspec XML structure
@@ -6,6 +7,7 @@ database connection.  The cross-platform command helper is tested via
 function inspection and structure only (no subprocess call made).
 """
 
+import logging
 import numpy as np
 import pandas as pd
 from unittest.mock import MagicMock
@@ -375,6 +377,50 @@ class TestMOVESCommandHelper:
         from FPEAM.EngineModules.MOVES import _run_moves_command
 
         assert callable(_run_moves_command)
+
+
+class TestMOVESOperationalFrameLossFactors:
+    def test_missing_loss_factor_retains_feedstock_and_warns(self, caplog):
+        from FPEAM.EngineModules.MOVES import MOVES
+
+        moves = MOVES.__new__(MOVES)
+        moves.region_fips_map = pd.DataFrame([{"region": "17031", "fips": "17031"}])
+        moves.production = pd.DataFrame(
+            [
+                {
+                    "region_production": "17031",
+                    "feedstock": "barley",
+                    "feedstock_measure": "production",
+                    "feedstock_amount": 1000.0,
+                }
+            ]
+        )
+        moves.feedstock_measure_type = "production"
+        moves.feedstock_loss_factors = pd.DataFrame(
+            [
+                {
+                    "feedstock": "corn grain",
+                    "supply_chain_stage": "farm gate",
+                    "dry_matter_loss": 0.1,
+                }
+            ]
+        )
+        moves.moves_by_state = False
+        moves.moves_by_state_and_feedstock = True
+
+        with caplog.at_level(logging.WARNING):
+            frame, metadata = moves.export_operational_request_frame()
+
+        assert frame.to_dict("records") == [
+            {
+                "MOVES_run_fips": "17031",
+                "MOVES_run_state": "17",
+                "feedstock": "barley",
+            }
+        ]
+        assert metadata["N"] == 1
+        assert "barley" in caplog.text
+        assert "0% loss" in caplog.text
 
 
 # ── County road type fractions from zoneroadtype ─────────────────────────────

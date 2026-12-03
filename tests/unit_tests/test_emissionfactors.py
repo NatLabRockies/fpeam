@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-FPEAM
 import pytest
 from importlib.resources import files as _pkg_files
 
@@ -12,13 +13,20 @@ def _r(relpath):
 
 
 @pytest.fixture(scope="module")
-def config():
+def config(tmp_path_factory):
     """
     Provide access to default configuration
     :return: [ConfigObj]
     """
 
-    return load_configs(_r("%s/run_config.ini" % CONFIG_FOLDER))
+    loaded = load_configs(
+        _r("%s/run_config.ini" % CONFIG_FOLDER),
+        _r("%s/emissionfactors.ini" % CONFIG_FOLDER),
+    )
+    config = loaded["emissionfactors"]
+    config["scenario_name"] = loaded["run_config"]["scenario_name"]
+    config["project_path"] = str(tmp_path_factory.mktemp("emissionfactors-output"))
+    return config
 
 
 @pytest.fixture(scope="module")

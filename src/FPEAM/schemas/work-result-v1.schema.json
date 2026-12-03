@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FPEAM work result version 1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "plan_id",
+    "unit_id",
+    "unit_digest",
+    "attempt",
+    "status",
+    "return_code",
+    "started_at",
+    "finished_at",
+    "stdout_log",
+    "stderr_log",
+    "outputs",
+    "error"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "plan_id": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "unit_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+    },
+    "unit_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "attempt": {"type": "integer", "minimum": 1},
+    "status": {"enum": ["complete", "failed"]},
+    "return_code": {"type": ["integer", "null"]},
+    "started_at": {"type": "string"},
+    "finished_at": {"type": "string"},
+    "stdout_log": {"type": "string"},
+    "stderr_log": {"type": "string"},
+    "outputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "size", "sha256"],
+        "properties": {
+          "path": {"type": "string", "minLength": 1},
+          "size": {"type": "integer", "minimum": 0},
+          "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+        }
+      }
+    },
+    "error": {"type": ["string", "null"]}
+  }
+}

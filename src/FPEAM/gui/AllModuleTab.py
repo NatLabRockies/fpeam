@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-FPEAM
 import logging
 import os
 import sys
@@ -130,7 +131,7 @@ class AlltabsModule(QtWidgets.QWidget):
         # add README link to top left of tab
         self.homeHelpLink = QLabel()
         self.homeHelpLink.setText(
-            self.createLink("https://github.com/NREL/fpeam/tree/master#home", "Readme")
+            self.createLink("https://github.com/NatLabRockies/fpeam/tree/master#home", "Readme")
         )
         self.homeHelpLink.setOpenExternalLinks(True)
         self.homeHelpLink.setFixedHeight(30)
@@ -235,7 +236,7 @@ class AlltabsModule(QtWidgets.QWidget):
         self.customDataFilepathsLabel = QLabel()
         self.customDataFilepathsLabel.setText(
             self.createHeadingLink(
-                "https://github.com/NREL/fpeam/tree/master#custom-data-filepaths",
+                "https://github.com/NatLabRockies/fpeam/tree/master#custom-data-filepaths",
                 "Custom Data Filepaths",
             )
         )
@@ -431,7 +432,8 @@ class AlltabsModule(QtWidgets.QWidget):
         self.advOptionsLabel = QLabel()
         self.advOptionsLabel.setText(
             self.createHeadingLink(
-                "https://github.com/NREL/fpeam/tree/master#advanced-options", "Advanced Options"
+                "https://github.com/NatLabRockies/fpeam/tree/master#advanced-options",
+                "Advanced Options",
             )
         )
         self.advOptionsLabel.setOpenExternalLinks(True)
@@ -777,7 +779,7 @@ class AlltabsModule(QtWidgets.QWidget):
         # add link to readme in upper-left-hand corner of tab
         self.moveshelplink = QLabel()
         self.moveshelplink.setText(
-            self.createLink("https://github.com/NREL/fpeam/tree/master#moves", "Readme")
+            self.createLink("https://github.com/NatLabRockies/fpeam/tree/master#moves", "Readme")
         )
         self.moveshelplink.setOpenExternalLinks(True)
         self.moveshelplink.setFixedHeight(30)
@@ -877,7 +879,7 @@ class AlltabsModule(QtWidgets.QWidget):
         self.dbConnectionParaLabel = QLabel()
         self.dbConnectionParaLabel.setText(
             self.createHeadingLink(
-                "https://github.com/NREL/fpeam/tree/master#database-connection-parameters",
+                "https://github.com/NatLabRockies/fpeam/tree/master#database-connection-parameters",
                 "Database Connection Parameters",
             )
         )
@@ -1090,7 +1092,7 @@ class AlltabsModule(QtWidgets.QWidget):
         self.executionTimeLabel = QLabel()
         self.executionTimeLabel.setText(
             self.createHeadingLink(
-                "https://github.com/NREL/fpeam/tree/master#execution-timeframe",
+                "https://github.com/NatLabRockies/fpeam/tree/master#execution-timeframe",
                 "Execution Timeframe",
             )
         )
@@ -1292,7 +1294,7 @@ class AlltabsModule(QtWidgets.QWidget):
         self.customDataFilepathsLabelM = QLabel()
         self.customDataFilepathsLabelM.setText(
             self.createHeadingLink(
-                "https://github.com/NREL/fpeam/tree/master#custom-data-filepaths-1",
+                "https://github.com/NatLabRockies/fpeam/tree/master#custom-data-filepaths-1",
                 "Custom Data Filepaths",
             )
         )
@@ -1396,7 +1398,7 @@ class AlltabsModule(QtWidgets.QWidget):
         self.labelVMTFraction = QLabel()
         self.labelVMTFraction.setText(
             self.createHeadingLink(
-                "https://github.com/NREL/fpeam/tree/master#vmt-fractions", "VMT Fractions"
+                "https://github.com/NatLabRockies/fpeam/tree/master#vmt-fractions", "VMT Fractions"
             )
         )
         self.labelVMTFraction.setOpenExternalLinks(True)
@@ -1543,7 +1545,8 @@ class AlltabsModule(QtWidgets.QWidget):
         self.advOptionsLabelM = QLabel()
         self.advOptionsLabelM.setText(
             self.createHeadingLink(
-                "https://github.com/NREL/fpeam/tree/master#advanced-options-1", "Advanced Options"
+                "https://github.com/NatLabRockies/fpeam/tree/master#advanced-options-1",
+                "Advanced Options",
             )
         )
         self.advOptionsLabelM.setOpenExternalLinks(True)
@@ -1765,7 +1768,7 @@ class AlltabsModule(QtWidgets.QWidget):
         # add link to readme in upper-left-hand corner of tab
         self.nonroadhelplink = QLabel()
         self.nonroadhelplink.setText(
-            self.createLink("https://github.com/NREL/fpeam/tree/master#nonroad", "Readme")
+            self.createLink("https://github.com/NatLabRockies/fpeam/tree/master#nonroad", "Readme")
         )
         self.nonroadhelplink.setOpenExternalLinks(True)
         self.nonroadhelplink.setFixedHeight(30)
@@ -1832,7 +1835,7 @@ class AlltabsModule(QtWidgets.QWidget):
         self.dbConnectionParaLabelN = QLabel()
         self.dbConnectionParaLabelN.setText(
             self.createHeadingLink(
-                "https://github.com/NREL/fpeam/tree/master#database-connection-parameters-1",
+                "https://github.com/NatLabRockies/fpeam/tree/master#database-connection-parameters-1",
                 "Database Connection Parameters",
             )
         )
@@ -1977,7 +1980,7 @@ class AlltabsModule(QtWidgets.QWidget):
         self.dataLabel = QLabel()
         self.dataLabel.setText(
             self.createHeadingLink(
-                "https://github.com/NREL/fpeam/tree/master#data-labels", "Data Labels"
+                "https://github.com/NatLabRockies/fpeam/tree/master#data-labels", "Data Labels"
             )
         )
         self.dataLabel.setOpenExternalLinks(True)
@@ -2137,7 +2140,7 @@ class AlltabsModule(QtWidgets.QWidget):
         self.cusromDatafileLabel = QLabel()
         self.cusromDatafileLabel.setText(
             self.createHeadingLink(
-                "https://github.com/NREL/fpeam/tree/master#custom-data-filepaths-2",
+                "https://github.com/NatLabRockies/fpeam/tree/master#custom-data-filepaths-2",
                 "Custom Data Filepaths",
             )
         )
@@ -2266,7 +2269,7 @@ class AlltabsModule(QtWidgets.QWidget):
         self.opTempLabel = QLabel()
         self.opTempLabel.setText(
             self.createHeadingLink(
-                "https://github.com/NREL/fpeam/tree/master#operating-temperature",
+                "https://github.com/NatLabRockies/fpeam/tree/master#operating-temperature",
                 "Operating Temperature",
             )
         )
@@ -2388,7 +2391,8 @@ class AlltabsModule(QtWidgets.QWidget):
         self.convFactorsLabel = QLabel()
         self.convFactorsLabel.setText(
             self.createHeadingLink(
-                "https://github.com/NREL/fpeam/tree/master#conversion-factors", "Conversion Factors"
+                "https://github.com/NatLabRockies/fpeam/tree/master#conversion-factors",
+                "Conversion Factors",
             )
         )
         self.convFactorsLabel.setOpenExternalLinks(True)
@@ -2541,7 +2545,8 @@ class AlltabsModule(QtWidgets.QWidget):
         self.advOptionsLabelN = QLabel()
         self.advOptionsLabelN.setText(
             self.createHeadingLink(
-                "https://github.com/NREL/fpeam/tree/master#advanced-options-2", "Advanced Options"
+                "https://github.com/NatLabRockies/fpeam/tree/master#advanced-options-2",
+                "Advanced Options",
             )
         )
         self.advOptionsLabelN.setOpenExternalLinks(True)
@@ -2773,7 +2778,9 @@ class AlltabsModule(QtWidgets.QWidget):
         # link to readme in upper left corner
         self.emfactorhelplink = QLabel()
         self.emfactorhelplink.setText(
-            self.createLink("https://github.com/NREL/fpeam/tree/master#emission-factors", "Readme")
+            self.createLink(
+                "https://github.com/NatLabRockies/fpeam/tree/master#emission-factors", "Readme"
+            )
         )
         self.emfactorhelplink.setOpenExternalLinks(True)
         self.emfactorhelplink.setFixedHeight(30)
@@ -2803,7 +2810,7 @@ class AlltabsModule(QtWidgets.QWidget):
         self.customDataFilepathLabelEF = QLabel()
         self.customDataFilepathLabelEF.setText(
             self.createHeadingLink(
-                "https://github.com/NREL/fpeam/tree/master#custom-data-filepaths-3",
+                "https://github.com/NatLabRockies/fpeam/tree/master#custom-data-filepaths-3",
                 "Custom Data Filepaths",
             )
         )
@@ -3050,7 +3057,9 @@ class AlltabsModule(QtWidgets.QWidget):
         # link to readme section
         self.fugdusthelplink = QLabel()
         self.fugdusthelplink.setText(
-            self.createLink("https://github.com/NREL/fpeam/tree/master#fugitive-dust", "Readme")
+            self.createLink(
+                "https://github.com/NatLabRockies/fpeam/tree/master#fugitive-dust", "Readme"
+            )
         )
         self.fugdusthelplink.setOpenExternalLinks(True)
         self.fugdusthelplink.setFixedHeight(30)
@@ -3108,7 +3117,7 @@ class AlltabsModule(QtWidgets.QWidget):
         self.customDataFilepathLabelFD = QLabel()
         self.customDataFilepathLabelFD.setText(
             self.createHeadingLink(
-                "https://github.com/NREL/fpeam/tree/master#custom-data-filepaths-4",
+                "https://github.com/NatLabRockies/fpeam/tree/master#custom-data-filepaths-4",
                 "Custom Data Filepaths",
             )
         )

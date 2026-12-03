@@ -2,6 +2,9 @@
 ## run identifier; defaults to FPEAM scenario name
 scenario_name = string(default='')
 
+## output directory supplied by the FPEAM orchestrator
+project_path = filepath
+
 ## start year (equipment year #1)
 year = integer(default='2017')
 
@@ -47,7 +50,11 @@ nonroad_db_host = string(default='localhost')
 
 
 ### NONROAD application options
+
+## NONROAD model root containing the DATA tree
 nonroad_path = filepath(default='C:/MOVES3.0/NONROAD/NR08a/', max_length=30)
+
+## Windows executable or host-native macOS/Linux executable name
 nonroad_exe = string(default='NONROAD.exe')
 
 

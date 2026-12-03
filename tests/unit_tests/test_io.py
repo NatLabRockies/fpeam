@@ -1,9 +1,62 @@
+# SPDX-License-Identifier: LicenseRef-FPEAM
 """Tests for FPEAM.IO — load() and load_configs() functions."""
 
-import pytest
 import pandas as pd
+import pytest
 
-from FPEAM.IO import load
+from FPEAM.IO import load, load_configs
+from FPEAM.utils import redact_config
+
+
+def test_load_configs_uses_environment_database_passwords(tmp_path, monkeypatch):
+    config_path = tmp_path / "external-models.ini"
+    config_path.write_text(
+        "[moves]\n"
+        "moves_db_pass = file-moves-password\n"
+        "[nonroad]\n"
+        "nonroad_db_pass = file-nonroad-password\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("FPEAM_MOVES_DB_PASS", "environment-moves-password")
+    monkeypatch.setenv("FPEAM_NONROAD_DB_PASS", "environment-nonroad-password")
+
+    config = load_configs(str(config_path))
+
+    assert config["moves"]["moves_db_pass"] == "environment-moves-password"
+    assert config["nonroad"]["nonroad_db_pass"] == "environment-nonroad-password"
+
+
+def test_load_configs_preserves_file_passwords_without_environment_override(tmp_path, monkeypatch):
+    config_path = tmp_path / "external-models.ini"
+    config_path.write_text(
+        "[moves]\n"
+        "moves_db_pass = file-moves-password\n"
+        "[nonroad]\n"
+        "nonroad_db_pass = file-nonroad-password\n",
+        encoding="utf-8",
+    )
+    monkeypatch.delenv("FPEAM_MOVES_DB_PASS", raising=False)
+    monkeypatch.delenv("FPEAM_NONROAD_DB_PASS", raising=False)
+
+    config = load_configs(str(config_path))
+
+    assert config["moves"]["moves_db_pass"] == "file-moves-password"
+    assert config["nonroad"]["nonroad_db_pass"] == "file-nonroad-password"
+
+
+def test_redact_config_hides_nested_secret_values_without_mutating_input():
+    config = {
+        "moves": {"moves_db_pass": "moves-secret", "moves_database": "movesdb"},
+        "service": {"api_token": "token-secret", "user": "analyst"},
+    }
+
+    redacted = redact_config(config)
+
+    assert redacted == {
+        "moves": {"moves_db_pass": "<redacted>", "moves_database": "movesdb"},
+        "service": {"api_token": "<redacted>", "user": "analyst"},
+    }
+    assert config["moves"]["moves_db_pass"] == "moves-secret"
 
 
 class TestLoad:

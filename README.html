@@ -126,7 +126,7 @@
 <p>Each sub-section goes over one of the GUI tabs.</p>
 <h2 id="home">Home</h2>
 <figure>
-<img src="https://github.com/NREL/fpeam/blob/dev/src/FPEAM/gui/screenshots/home-top.PNG" alt="Screenshot of the Home tab on the GUI, with all sections expanded and all inputs as they appear when the GUI is first opened." /><figcaption>Screenshot of the Home tab on the GUI, with all sections expanded and all inputs as they appear when the GUI is first opened.</figcaption>
+<img src="https://github.com/NatLabRockies/fpeam/blob/dev/src/FPEAM/gui/screenshots/home-top.PNG" alt="Screenshot of the Home tab on the GUI, with all sections expanded and all inputs as they appear when the GUI is first opened." /><figcaption>Screenshot of the Home tab on the GUI, with all sections expanded and all inputs as they appear when the GUI is first opened.</figcaption>
 </figure>
 <p>The Home tab contains the only required inputs for running a scenario, which are the scenario name and the project path. All other inputs are pre-populated with default values, such that FPEAM can quickly be run for a basic, nationwide feedstock production scenario.</p>
 <p>The <strong>Scenario Name</strong> is used in several places to identify inputs, outputs and final results for this scenario. Using unique scenario names for every FPEAM run is strongly recommended, even if FPEAM is run several times for the same scenario or set of input data.</p>
@@ -136,7 +136,7 @@
 <p>All other inputs on the Home tab are parameter values and input datasets that are used in multiple modules. Any datasets, parameters and other inputs used by only a single module are located on that module’s specific tab.</p>
 <h3 id="custom-data-filepaths">Custom Data Filepaths</h3>
 <figure>
-<img src="https://github.com/NREL/fpeam/blob/dev/src/FPEAM/gui/screenshots/home-customdatafilepaths.PNG" alt="Screenshot of the Custom Data Filepaths section on the Home tab" /><figcaption>Screenshot of the Custom Data Filepaths section on the Home tab</figcaption>
+<img src="https://github.com/NatLabRockies/fpeam/blob/dev/src/FPEAM/gui/screenshots/home-customdatafilepaths.PNG" alt="Screenshot of the Custom Data Filepaths section on the Home tab" /><figcaption>Screenshot of the Custom Data Filepaths section on the Home tab</figcaption>
 </figure>
 <p><strong>Equipment use</strong>. The equipment dataset defines the agricultural activities involved in feedstock production. Columns and data types in this dataset are defined in the table below. The equipment dataset defines the equipment used for each agricultural activity (in the default equipment dataset, activities consist of establishment, maintenance, harvest and loading, but additional or alternate activities may be specified as needed) as well as the resources consumed, such as fuel, time, fertilizer, and other agricultural chemicals. Resource rate (amount) units in the equipment dataset must correspond with the units in the feedstock production dataset discussed below, or an error will be given when the data is read into FPEAM. For each activity that involves agricultural equipment, the equipment name must be provided. These are user-defined names that are matched to NONROAD equipment types with the <code>nonroad_equipment</code> file discussed further in the NONROAD module section.</p>
 <p>TABLE: List of columns and data types in equipment dataset.</p>
@@ -510,7 +510,7 @@
 <p>The truck capacity value for forest residues was also used as a proxy value for whole trees, poplar, and willow feedstocks, due to a lack of additional data.</p>
 <h3 id="advanced-options">Advanced Options</h3>
 <figure>
-<img src="https://github.com/NREL/fpeam/blob/dev/src/FPEAM/gui/screenshots/home-advancedoptions.PNG" alt="Screenshot of the Advanced Options section on the Home Tab" /><figcaption>Screenshot of the Advanced Options section on the Home Tab</figcaption>
+<img src="https://github.com/NatLabRockies/fpeam/blob/dev/src/FPEAM/gui/screenshots/home-advancedoptions.PNG" alt="Screenshot of the Advanced Options section on the Home Tab" /><figcaption>Screenshot of the Advanced Options section on the Home Tab</figcaption>
 </figure>
 <p><strong>Logging Level</strong>. Select the level of log messages to be displayed in the Results tab and written to a log file as FPEAM runs.</p>
 <p><strong>Use Router Engine</strong>. The router engine locates minimum-distance on-road routes between feedstock production and destination locations and calculates the vehicle miles traveled (VMT) in each county for each route. Dijkstra’s algorithm is applied to find the shortest path from the biomass production location to the destination, and the shortest path is used to obtain a list of FIPS through which the biomass is transported as well as the vehicle miles traveled within each FIPS. This information is used with the emission factors obtained from MOVES to calculate emissions within each FIPS where biomass is produced, transported and delivered. Due to MOVES’ long run time, emission factors are not obtained for every FIPS through which biomass is transported; however, this functionality can be added in the future if there is demand. Because the router engine is only used internally to FPEAM, there are no user options for running the router.</p>
@@ -519,7 +519,7 @@
 <p><strong>VMT Per Truck</strong>. By default, the router engine is used to calculate vehicle miles traveled (VMT) in each county. Users can choose to not use the router engine and instead specify a flat value for VMT to be used in calculating pollutants from on-road transportation. In this case, on-road transportation pollutants will only be calculated for the county in which feedstock was produced, because the route over which feedstock was transported was not generated. Users are recommended to always use the router engine, in which case the value of this parameter has no impact on FPEAM results.</p>
 <h2 id="moves">MOVES</h2>
 <figure>
-<img src="https://github.com/NREL/fpeam/blob/dev/src/FPEAM/gui/screenshots/moves-top.PNG" alt="Screenshot of the top of the MOVES tab" /><figcaption>Screenshot of the top of the MOVES tab</figcaption>
+<img src="https://github.com/NatLabRockies/fpeam/blob/dev/src/FPEAM/gui/screenshots/moves-top.PNG" alt="Screenshot of the top of the MOVES tab" /><figcaption>Screenshot of the top of the MOVES tab</figcaption>
 </figure>
 <p>Emissions from feedstock transportation are by default calculated using version 2014b of the EPA’s MOtor Vehicle Emission Simulator (MOVES) model. FPEAM creates all required input files and runs MOVES in batch mode, using a set of parameters listed below to determine at what level of detail MOVES is run. Following the MOVES run(s), emission rates for vehicle operation and start and hotelling are postprocessed with feedstock production data, truck capacity data and feedstock transportation routes to calculate total pollutant amounts.</p>
 <p>Currently the FPEAM MOVES module can only run MOVES at the FIPS (county) level. The FIPS for which MOVES is run are determined from <code>region_production</code> values in the feedstock production set, which are mapped to FIPS using the region-to-FIPS map discussed below under Custom Data Filepaths.</p>
@@ -530,7 +530,7 @@
 <p><strong>Feedstock Measure Type</strong>. The feedstock production dataset has several feedstock measure types. For MOVES, specify the measure type that has mass units (dry short tons, in the case of the default dataset). The feedstock mass produced in each county will then be used to calculate the number of farm-to-biorefinery trips required.</p>
 <h3 id="database-connection-parameters">Database Connection Parameters</h3>
 <figure>
-<img src="https://github.com/NREL/fpeam/blob/dev/src/FPEAM/gui/screenshots/moves-databaseconnectionparams.PNG" alt="Screenshot of the Database Connection Parameters section of the MOVES tab." /><figcaption>Screenshot of the Database Connection Parameters section of the MOVES tab.</figcaption>
+<img src="https://github.com/NatLabRockies/fpeam/blob/dev/src/FPEAM/gui/screenshots/moves-databaseconnectionparams.PNG" alt="Screenshot of the Database Connection Parameters section of the MOVES tab." /><figcaption>Screenshot of the Database Connection Parameters section of the MOVES tab.</figcaption>
 </figure>
 <p><strong>Database Host</strong>. The Host is the machine on which the MOVES databases are installed. For users running FPEAM locally, the database host should always be left as the default.</p>
 <p><strong>MOVES Database</strong>. This specifies the name of the default database installed with MOVES that contains input data used in running MOVES. The default database is always named as <code>movesdb</code> plus the date on which the database was last updated, which will vary depending on when MOVES was installed.</p>
@@ -539,7 +539,7 @@
 <p><strong>MySQL Exe</strong> and <strong>MySQL Dump Exe</strong>. Define the path to the executables <code>mysql.exe</code> and <code>mysqldump.exe</code>. The paths should be very similar to the defaults although the MySQL Server version may change depending on when it was installed.</p>
 <h3 id="execution-timeframe">Execution Timeframe</h3>
 <figure>
-<img src="https://github.com/NREL/fpeam/blob/dev/src/FPEAM/gui/screenshots/moves-executiontimeframe.PNG" alt="Screenshot of the Execution Timeframe section of the MOVES tab." /><figcaption>Screenshot of the Execution Timeframe section of the MOVES tab.</figcaption>
+<img src="https://github.com/NatLabRockies/fpeam/blob/dev/src/FPEAM/gui/screenshots/moves-executiontimeframe.PNG" alt="Screenshot of the Execution Timeframe section of the MOVES tab." /><figcaption>Screenshot of the Execution Timeframe section of the MOVES tab.</figcaption>
 </figure>
 <p><strong>Analysis Year</strong>. The year in which feedstock is grown and harvested. This value must match the analysis year defined on the NONROAD tab, and should correspond to the year of the feedstock production dataset being used. If the MOVES and NONROAD years do not match, then FPEAM cannot be run.</p>
 <p><strong>Month</strong>. The month in which the transportation takes place. The default value of 10 indicates October.</p>
@@ -548,13 +548,13 @@
 <p>This execution timeframe represents a typical post-harvest day for most feedstocks.</p>
 <h3 id="custom-data-filepaths-1">Custom Data Filepaths</h3>
 <figure>
-<img src="https://github.com/NREL/fpeam/blob/dev/src/FPEAM/gui/screenshots/moves-customdatafilepaths.PNG" alt="Screenshot of the Custom Data Filepaths section of the MOVES tab." /><figcaption>Screenshot of the Custom Data Filepaths section of the MOVES tab.</figcaption>
+<img src="https://github.com/NatLabRockies/fpeam/blob/dev/src/FPEAM/gui/screenshots/moves-customdatafilepaths.PNG" alt="Screenshot of the Custom Data Filepaths section of the MOVES tab." /><figcaption>Screenshot of the Custom Data Filepaths section of the MOVES tab.</figcaption>
 </figure>
 <p><strong>AVFT</strong>. This dataset (“Alternative Vehicle and Fuels Technology”) defines the vehicle fleet in use during the execution timeframe. Custom AVFT files can be generated using MOVES itself; however, the default file should suffice for present-day and near-future scenarios.</p>
 <p><strong>Region to FIPS Map</strong>. The region to FIPS map provides a mapping of region identifiers to FIPS. In the case that the input datasets are based on FIPS, this dataset can be ignored.</p>
 <h3 id="vmt-fractions">VMT Fractions</h3>
 <figure>
-<img src="https://github.com/NREL/fpeam/blob/dev/src/FPEAM/gui/screenshots/moves-vmtfractions.PNG" alt="Screenshot of the VMT Fractions section of the MOVES tab." /><figcaption>Screenshot of the VMT Fractions section of the MOVES tab.</figcaption>
+<img src="https://github.com/NatLabRockies/fpeam/blob/dev/src/FPEAM/gui/screenshots/moves-vmtfractions.PNG" alt="Screenshot of the VMT Fractions section of the MOVES tab." /><figcaption>Screenshot of the VMT Fractions section of the MOVES tab.</figcaption>
 </figure>
 <p><strong>Restricted</strong> roads are accessed by entrance and exit ramps, including highways. <strong>Unrestricted</strong> roads are all other roads.</p>
 <p>Default vehicle miles traveled (VMT) fractions were calculated from Federal Highway Administration data on total vehicle miles traveled nationwide by combination trucks in 2006. The raw data is available from the <a href="https://www.fhwa.dot.gov/policy/ohim/hs06/metric_tables.cfm">Federal Highway Administration</a> in the table “Vehicle distance of travel in kilometers and related data, by highway category and vehicle type.” The VMT fraction representing vehicle idling (road type = 1) was assumed to be 0 due to lack of data and is hard-coded within FPEAM.</p>
@@ -597,33 +597,33 @@
 </table>
 <h3 id="advanced-options-1">Advanced Options</h3>
 <figure>
-<img src="https://github.com/NREL/fpeam/blob/dev/src/FPEAM/gui/screenshots/moves-advancedoptions.PNG" alt="Screenshot of the Advanced Options section of the MOVES tab." /><figcaption>Screenshot of the Advanced Options section of the MOVES tab.</figcaption>
+<img src="https://github.com/NatLabRockies/fpeam/blob/dev/src/FPEAM/gui/screenshots/moves-advancedoptions.PNG" alt="Screenshot of the Advanced Options section of the MOVES tab." /><figcaption>Screenshot of the Advanced Options section of the MOVES tab.</figcaption>
 </figure>
 <p><strong>Number of Trucks Used</strong>. The number of trucks used for feedstock transportation. If this number is increased then emissions per vehicle and per vehicle start/stop will increase but emissions for vehicle miles traveled will remain the same. Changing this parameter is unlikely to have a significant impact on the overall pollutant inventory.</p>
 <p><strong>HPMSV ID</strong>. Highway Performance Monitoring System Vehicle ID are integers indicating vehicle classes. The default is 60 which indicates a generic combination truck.</p>
 <p><strong>Source Type ID</strong>. Source Type ID are IDs specific to MOVES that specify the vehicle type in more detail. The default is 61 which indicates a short-haul combination truck.</p>
 <h2 id="nonroad">NONROAD</h2>
 <figure>
-<img src="https://github.com/NREL/fpeam/blob/dev/src/FPEAM/gui/screenshots/nonroad-top.PNG" alt="Screenshot of the top of the NONROAD tab." /><figcaption>Screenshot of the top of the NONROAD tab.</figcaption>
+<img src="https://github.com/NatLabRockies/fpeam/blob/dev/src/FPEAM/gui/screenshots/nonroad-top.PNG" alt="Screenshot of the top of the NONROAD tab." /><figcaption>Screenshot of the top of the NONROAD tab.</figcaption>
 </figure>
 <p><strong>Data Folder</strong>. This directory is where the input and output files associated with NONROAD will be saved. Because NONROAD cannot parse filepaths longer than 30 characters, it is strongly recommended to create the <code>C:/Nonroad</code> directory rather than using a Documents or other directory.</p>
 <p><strong>Path to EXE</strong> (executable). Because NONROAD is installed as part of MOVES, this directory will always be a subdirectory of wherever MOVES was installed. If MOVES was installed to the pre-selected directory rather than the C:2014b directory recommended above, then this filepath will need to be changed. <em>Please note</em> that if MOVES was not installed into C:2014b or a similarly named directory, NONROAD will not be able to process filepaths for any input data because the filepaths will be longer than 30 characters.</p>
 <p><strong>Analysis Year</strong>. The analysis years defined on this tab and on the MOVES tab need to match each other; if the years do not match, FPEAM cannot be run and an error will be displayed on the GUI. The two analysis year inputs should also match the year for which the feedstock production dataset is valid.</p>
 <h3 id="database-connection-parameters-1">Database Connection Parameters</h3>
 <figure>
-<img src="https://github.com/NREL/fpeam/blob/dev/src/FPEAM/gui/screenshots/nonroad-databaseconnectionparams.PNG" alt="Screenshot of the Database Connection Parameters section of the NONROAD tab." /><figcaption>Screenshot of the Database Connection Parameters section of the NONROAD tab.</figcaption>
+<img src="https://github.com/NatLabRockies/fpeam/blob/dev/src/FPEAM/gui/screenshots/nonroad-databaseconnectionparams.PNG" alt="Screenshot of the Database Connection Parameters section of the NONROAD tab." /><figcaption>Screenshot of the Database Connection Parameters section of the NONROAD tab.</figcaption>
 </figure>
 <p>These values should be identical to the same parameters under the MOVES tab. The <strong>Database Name</strong> refers to the default MOVES database, not the MOVES output database. NONROAD writes results to individual files rather than an output database, and so no output database needs to be specified.</p>
 <h3 id="data-labels">Data Labels</h3>
 <figure>
-<img src="https://github.com/NREL/fpeam/blob/dev/src/FPEAM/gui/screenshots/nonroad-datalabels.PNG" alt="Screenshot of the Data Labels section of the NONROAD tab." /><figcaption>Screenshot of the Data Labels section of the NONROAD tab.</figcaption>
+<img src="https://github.com/NatLabRockies/fpeam/blob/dev/src/FPEAM/gui/screenshots/nonroad-datalabels.PNG" alt="Screenshot of the Data Labels section of the NONROAD tab." /><figcaption>Screenshot of the Data Labels section of the NONROAD tab.</figcaption>
 </figure>
 <p><strong>Feedstock Measure Type</strong> and <strong>Irrigation Feedstock Measure Type</strong>. In the default equipment use dataset, many activities are defined by resource consumption per feedstock measure. The feedstock measure type parameters here define which measure should be used to scale up these activities to calculate total pollutants generated. In the default feedstock production datasets “harvested” is in units of acres, so this feedstock measure type is used to scale activities including fertilizer application, herbicide application, and plowing which are all given per acre in the equipment use dataset. For irrigation, we assume that the entire planted acreage is irrigated (where irrigation is used) and so the feedstock measure type used to scale irrigation activities is “planted”. The units are still acres.</p>
 <p><strong>Irrigation Feedstock Name</strong>. This is the list of feedstocks from the feedstock production dataset for which irrigation activity data is available. If a feedstock in this list has either no production data or no irrigation activity data, it will be ignored.</p>
 <p><strong>Time Resource Name</strong>. NONROAD calculates pollutants based on how many hours equipment is being operated. This parameter specifies which rows in the equipment use dataset give the hours per acre that each piece of equipment is operated. If the value specified for this parameter does not match the actual time resource name in the equipment use dataset, then NONROAD may not return any results because no data was selected.</p>
 <h3 id="custom-data-filepaths-2">Custom Data Filepaths</h3>
 <figure>
-<img src="https://github.com/NREL/fpeam/blob/dev/src/FPEAM/gui/screenshots/nonroad-customdatafilepaths.PNG" alt="Screenshot of the Custom Data Filepaths section of the NONROAD tab." /><figcaption>Screenshot of the Custom Data Filepaths section of the NONROAD tab.</figcaption>
+<img src="https://github.com/NatLabRockies/fpeam/blob/dev/src/FPEAM/gui/screenshots/nonroad-customdatafilepaths.PNG" alt="Screenshot of the Custom Data Filepaths section of the NONROAD tab." /><figcaption>Screenshot of the Custom Data Filepaths section of the NONROAD tab.</figcaption>
 </figure>
 <p><strong>Irrigation Activity</strong>. This is the dataset derived from the 2012 Farm and Ranch Irrigation Survey, and gives pump use in hours per acre for irrigated corn grain, as well as pump specifications such as horsepower.</p>
 <p><strong>Equipment Specs</strong> (specifications): NONROAD identifies equipment based on Source Characterization Codes (SCCs) and equipment horsepower. In the default equipment data set, SCCs were not provided, so this additional input file mapping equipment names from the equipment dataset to equipment SCCs is supplied as well. A portion of this input file is given in the table below. SCCs for equipment types included in NONROAD but not used in the default equipment dataset may be found in Appendix B of the <a href="https://www.epa.gov/moves/nonroad-model-nonroad-engines-equipment-and-vehicles#user%20guide">NONROAD User Guide</a>.</p>
@@ -662,27 +662,27 @@
 <p><strong>Region to FIPS Map</strong>. The region to FIPS map provides a mapping of region identifiers (<code>region_production</code> and <code>region_destination</code>) to FIPS. In the case that the input datasets are based on FIPS, this dataset can be ignored.</p>
 <h3 id="operating-temperature">Operating Temperature</h3>
 <figure>
-<img src="https://github.com/NREL/fpeam/blob/dev/src/FPEAM/gui/screenshots/nonroad-operatingtemperature.PNG" alt="Screenshot of the Operating Temperature section of the NONROAD tab." /><figcaption>Screenshot of the Operating Temperature section of the NONROAD tab.</figcaption>
+<img src="https://github.com/NatLabRockies/fpeam/blob/dev/src/FPEAM/gui/screenshots/nonroad-operatingtemperature.PNG" alt="Screenshot of the Operating Temperature section of the NONROAD tab." /><figcaption>Screenshot of the Operating Temperature section of the NONROAD tab.</figcaption>
 </figure>
 <p>These temperatures in degrees Fahrenheit give the minimum, maximum and mean expected ambient (outdoor) temperatures for operation of all agricultural and forestry equipment.</p>
 <h3 id="conversion-factors">Conversion Factors</h3>
 <figure>
-<img src="https://github.com/NREL/fpeam/blob/dev/src/FPEAM/gui/screenshots/nonroad-conversionfactors.PNG" alt="Screenshot of the Conversion Factors section of the NONROAD tab." /><figcaption>Screenshot of the Conversion Factors section of the NONROAD tab.</figcaption>
+<img src="https://github.com/NatLabRockies/fpeam/blob/dev/src/FPEAM/gui/screenshots/nonroad-conversionfactors.PNG" alt="Screenshot of the Conversion Factors section of the NONROAD tab." /><figcaption>Screenshot of the Conversion Factors section of the NONROAD tab.</figcaption>
 </figure>
 <p>NONROAD does not directly calculate NH<sub>3</sub> emissions or volatile organic carbon (VOC) emissions or PM<sub>10</sub> emissions, thus these factors are necessary to calculate NH<sub>3</sub> emissions from total diesel consumption, VOC from total hydrocarbon emissions, and PM<sub>2.5</sub>emissions from PM<sub>10</sub> emissions. The NH<sub>3</sub> emission factor is sourced from the <a href="https://www.epa.gov/statelocalclimate/co-benefits-risk-assessment-cobra-screening-model.">COBRA Screening Model</a> developed by the U.S. EPA, and the total hydrocarbon to VOC conversion factor is sourced from EPA NONROAD Conversion Factors for Hydrocarbon Emission Components.</p>
 <h3 id="advanced-options-2">Advanced Options</h3>
 <figure>
-<img src="https://github.com/NREL/fpeam/blob/dev/src/FPEAM/gui/screenshots/nonroad-advancedoptions.PNG" alt="Screenshot of the Advanced Options section of the NONROAD tab." /><figcaption>Screenshot of the Advanced Options section of the NONROAD tab.</figcaption>
+<img src="https://github.com/NatLabRockies/fpeam/blob/dev/src/FPEAM/gui/screenshots/nonroad-advancedoptions.PNG" alt="Screenshot of the Advanced Options section of the NONROAD tab." /><figcaption>Screenshot of the Advanced Options section of the NONROAD tab.</figcaption>
 </figure>
 <p><strong>Encode Names</strong>. NONROAD generates, reads and writes a great many input and output files as it runs. Because NONROAD cannot process filenames longer than 30 characters, the option to encode names converts longer filenames to abbreviated versions. If this option is set to False, NONROAD may not execute properly or may not return all of the expected results.</p>
 <h2 id="emission-factors">Emission Factors</h2>
 <figure>
-<img src="https://github.com/NREL/fpeam/blob/dev/src/FPEAM/gui/screenshots/emissionfactors-top.PNG" alt="Screenshot of the top of the Emission Factors tab." /><figcaption>Screenshot of the top of the Emission Factors tab.</figcaption>
+<img src="https://github.com/NatLabRockies/fpeam/blob/dev/src/FPEAM/gui/screenshots/emissionfactors-top.PNG" alt="Screenshot of the top of the Emission Factors tab." /><figcaption>Screenshot of the top of the Emission Factors tab.</figcaption>
 </figure>
 <p><strong>Feedstock Measure Type</strong>. As seen previously, the Emission Factors calculation runs off a specific measure of feedstock, in this case <code>harvested</code> which is in units of acres. Acres are required because the emission factors calculation also uses resource rates from the equipment dataset, which are in units of mass per acre. An alternative to using <code>harvested</code> would be <code>planted</code>, although in the default feedstock production datasets the <code>planted</code> amounts tend to be higher than <code>harvested</code> (that is, more acreage is planted than is harvested) which may over-estimate some pollutants.</p>
 <h3 id="custom-data-filepaths-3">Custom Data Filepaths</h3>
 <figure>
-<img src="https://github.com/NREL/fpeam/blob/dev/src/FPEAM/gui/screenshots/emissionfactors-customdatafilepaths.PNG" alt="Screenshot of the Custom Data Filepaths section of the Emission Factors tab." /><figcaption>Screenshot of the Custom Data Filepaths section of the Emission Factors tab.</figcaption>
+<img src="https://github.com/NatLabRockies/fpeam/blob/dev/src/FPEAM/gui/screenshots/emissionfactors-customdatafilepaths.PNG" alt="Screenshot of the Custom Data Filepaths section of the Emission Factors tab." /><figcaption>Screenshot of the Custom Data Filepaths section of the Emission Factors tab.</figcaption>
 </figure>
 <p><strong>Emission Factors</strong>. Default emission factors are provided for each relevant combination of resource subtype and pollutant, as demonstrated in the table below. The unit denominator (both unit columns refer to the emission factor) must match the resource unit from the equipment use dataset. For instance, if insecticide use is quantified as gallons per dry short ton of feedstock, the emission factor here must be in pounds of pollutant per gallon of insecticide. The activity column specifies which supply chain activity causes the resource use and thus the pollutant emissions.</p>
 <p>TABLE: Default emissions factors for NO (used as a proxy for NO<sub>x</sub>) and NH<sub>3</sub> from nitrogen fertilizers and VOC from herbicides and insecticides. NO emission factors were obtained from FOA (2001) and GREET (ANL 2010). NH<sub>3</sub> factors were obtained from Goebes et al. 2003, Davidson et al. 2004 and the 17/14 ratio of NH<sub>3</sub> to N. See <a href="https://onlinelibrary.wiley.com/doi/full/10.1002/bbb.1620">Zhang et al. (2015)</a> for additional information. Note that as of July 2, 2018 the Davidson et al. reference, the CMU Ammonia Model, Version 3.6 from The Environmental Institute at Carnegie Mellon University was not available online and source data could not be verified.</p>
@@ -906,12 +906,12 @@
 </table>
 <h2 id="fugitive-dust">Fugitive Dust</h2>
 <figure>
-<img src="https://github.com/NREL/fpeam/blob/dev/src/FPEAM/gui/screenshots/fugitivedust-top.PNG" alt="Screenshot of the top of the Fugitive Dust tab." /><figcaption>Screenshot of the top of the Fugitive Dust tab.</figcaption>
+<img src="https://github.com/NatLabRockies/fpeam/blob/dev/src/FPEAM/gui/screenshots/fugitivedust-top.PNG" alt="Screenshot of the top of the Fugitive Dust tab." /><figcaption>Screenshot of the top of the Fugitive Dust tab.</figcaption>
 </figure>
 <p><strong>On-Farm Feedstock Measure Type</strong> and <strong>On-Road Feedstock Measure Type</strong>. Fugitive dust generated on the farm is calculated from PM<sub>10</sub> and PM<sub>2.5</sub> rates per acre, while on-road fugitive dust is calculated from the number of trips required to transport the feedstock. Thus the on-farm fugitive dust is calculated from <code>harvested</code> feedstock (units of acres) while on-road fugitive dust is calculated from <code>production</code> (units of dry short tons).</p>
 <h3 id="custom-data-filepaths-4">Custom Data Filepaths</h3>
 <figure>
-<img src="https://github.com/NREL/fpeam/blob/dev/src/FPEAM/gui/screenshots/fugitivedust-customdatafilepaths.PNG" alt="Screenshot of the Custom Data Filepaths section of the Fugitive Dust tab." /><figcaption>Screenshot of the Custom Data Filepaths section of the Fugitive Dust tab.</figcaption>
+<img src="https://github.com/NatLabRockies/fpeam/blob/dev/src/FPEAM/gui/screenshots/fugitivedust-customdatafilepaths.PNG" alt="Screenshot of the Custom Data Filepaths section of the Fugitive Dust tab." /><figcaption>Screenshot of the Custom Data Filepaths section of the Fugitive Dust tab.</figcaption>
 </figure>
 <p><strong>On-Farm Factors</strong>. On-farm fugitive dust is calculated from PM<sub>10</sub> and PM<sub>2.5</ub> emission factors given in this dataset.</p>
 <p>TABLE: List of columns and data types in fugitive dust emissions factors dataset.</p>

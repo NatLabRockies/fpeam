@@ -2,29 +2,55 @@
 
 ## Quick start
 
-**Requirements:** Python 3.11+, [Pixi](https://pixi.sh), MOVES 3 or 5 (Windows, for MOVES/NONROAD modules), MySQL.
+**Core requirements:** Python 3.11+ and [Pixi](https://pixi.sh).
+MOVES, NONROAD, and their database/executable prerequisites are optional
+external integrations; see the [support and verification policy](docs/support.md)
+before relying on a particular platform or module.
 
 ### Install
 
 ```bash
+git lfs install
 git clone git@github.com:NatLabRockies/fpeam.git
 cd fpeam
-# Pixi installs the environment and all Python dependencies:
-pixi install
-# Or use pip in an existing env:
+git lfs pull
+# Pixi installs the locked environment; repository tasks load the source tree:
+pixi install --locked
+pixi run example
+# Or install the package and its command in an existing environment:
 pip install -e .
+fpeam --example example-output
 ```
 
-### Run the emission-factors module (no MOVES/NONROAD required)
+### Run the portable example
+
+The bundled reviewer example exercises the EmissionFactors module with public,
+packaged input data. An installed package does not require MOVES, NONROAD, a
+database, or a source checkout:
 
 ```bash
-fpeam --emissionfactors_config src/FPEAM/configs/emissionfactors.ini \
-      src/FPEAM/configs/run_config.ini
+fpeam --example example-output
 ```
 
-Results are written to `project_path` defined in `run_config.ini`.
+From a source checkout using Pixi, the equivalent command is:
 
-### Run all modules (requires MOVES/NONROAD)
+```bash
+pixi run example
+```
+
+The command creates the output directory and writes the raw results, three
+summary tables, and a dated log. See [the output reference](docs/outputs.md) for
+the table contracts.
+
+### Configure external integrations
+
+MOVES and NONROAD are not part of the portable quick start. They require
+external models, databases, native executables, and platform-specific setup.
+The stock adapters have bounded live qualifications on macOS arm64 and Linux
+x86_64; see the [support matrix](docs/support.md) and the dated
+[live-validation record](docs/live_external_model_validation.md) before relying
+on those results for a different model version or input domain. The general CLI
+form is:
 
 ```bash
 fpeam --moves_config my_moves.ini \
@@ -34,12 +60,53 @@ fpeam --moves_config my_moves.ini \
       run_config.ini
 ```
 
-See [config templates](src/FPEAM/configs/) (`.spec` files are annotated specs; `.ini` files are defaults).
+See [config templates](src/FPEAM/configs/) (`.spec` files are annotated specs;
+`.ini` files are defaults) and the
+[support matrix](docs/support.md). For MOVES on macOS or Linux, set
+`moves_home` to a compiled MOVES source tree and provide Java 17 through
+`JAVA_HOME` or `PATH`; the MOVES configuration files must reference native
+generator and calculator binaries and an accessible MariaDB instance. Set
+`moves_worker_config` to a MOVES worker-configuration file when one FPEAM
+process must start and stop its own integrated worker, such as an isolated
+batch work unit; leave it empty when workers are managed separately. For
+NONROAD on macOS or Linux, compile the EPA Fortran source for the host, retain
+the model's `DATA` tree, and set `nonroad_path` and `nonroad_exe` accordingly.
+FPEAM invokes each generated options file directly on POSIX systems; Windows
+continues to use the EPA batch-file workflow.
+
+The same bounded MOVES and NONROAD cases also completed a dated Slurm
+qualification on NLR's Kestrel system. That record covers isolated execution,
+a controlled failure, incomplete-collection rejection, retry, complete
+collection, and comparison with the local-Linux outputs. It is not a scaling
+or performance result. See the
+[Kestrel evidence record](validation/kestrel/evidence/2026-10-03/README.md).
+
+### Run independent work units
+
+FPEAM includes a scheduler-neutral, versioned JSON work-unit contract and a
+local reference runner. It can execute already partitioned, isolated FPEAM
+scenarios locally or map them to array indexes for a thin Slurm or AWS Batch
+wrapper. The ordinary `fpeam ... run_config.ini` command remains the default;
+users do not need the work-unit interface for a single run.
+
+```bash
+fpeam-work validate work-plan.json
+fpeam-work run-local work-plan.json --results work-results --workers 4
+fpeam-work collect work-plan.json --results work-results
+```
+
+The contract records failures, logs, output sizes, and SHA-256 digests and
+refuses incomplete or modified collections. It does not automatically split
+inputs, submit scheduler jobs, or make shared mutable databases concurrency-
+safe. See the [work-unit guide](docs/work_units.md) for plan construction,
+isolation requirements, array-index execution, and the bounded Kestrel
+qualification record.
 
 ### Run tests
 
 ```bash
-pixi run test      # pytest via pixi
+pixi run test      # pytest plus the tiered release coverage gate
+pixi run coverage  # detailed per-file coverage report and the same gate
 # or without pixi:
 PYTHONPATH=src python -m pytest tests/
 ```
@@ -75,10 +142,24 @@ moves_db_pass = <your password>   # never use a default here
 - Contributing: branch off `dev`, open a PR targeting `dev`.
 - Architecture overview: [`docs/architecture.md`](docs/architecture.md)
 - Output file reference: [`docs/outputs.md`](docs/outputs.md)
+- Supported and legacy surfaces: [`docs/support.md`](docs/support.md)
+- BC1060 inventory and reproduction instructions:
+  [`analysis/softwarex_inventory/`](analysis/softwarex_inventory/)
+- County ammonia inputs, examples, and provenance:
+  [`analysis/softwarex_ammonia/`](analysis/softwarex_ammonia/)
+- Verification strategy, property-based tests, and formal-model boundaries:
+  [`docs/verification.md`](docs/verification.md)
+- Community and release information: [contributing](CONTRIBUTING.md),
+  [governance](GOVERNANCE.md), [contributors](CONTRIBUTORS.md),
+  [security](SECURITY.md), [code of conduct](CODE_OF_CONDUCT.md), and
+  [citation metadata](CITATION.cff)
+- License: [FPEAM license](LICENSE.md)
 
 ## GUI (legacy)
 
-`src/FPEAM/gui/` contains a PyQt5 graphical interface (`AllModuleTab.py`) developed for Windows. It is **not tested or exercised by CI** and should be considered unmaintained. All current functionality is accessible through the CLI or Python API.
+`src/FPEAM/gui/` contains a historical PyQt5 interface developed for Windows.
+It is **not tested or exercised by CI**, is unmaintained, and is excluded from
+the supported reviewer workflow. Use the CLI or Python API for current work.
 
 ---
 
@@ -109,9 +190,14 @@ TABLE: Available FPEAM modules.
 | EmissionFactors | VOC, NH<sub>3</sub>, NO<sub>x</sub> | Nitrogen fertilizer application; pesticide and herbicide application; other activities as data is available |
 | FugitiveDust | PM<sub>2.5</sub>, PM<sub>10</sub> | On-farm use of agricultural equipment |
 
-## Organization of this README
+## Organization of the historical reference below
 
-A high-level overview of how to use FPEAM via the graphical user interface (GUI) packaged with the FPEAM code base is given in the FPEAM Workflow section.
+The remainder of this README preserves detailed descriptions of the original
+GUI and model inputs because they are useful when interpreting historical
+studies. Those sections are legacy reference material, not evidence that the
+GUI, old dependency versions, defaults, or platform instructions are currently
+supported. The current entry points are the Python API and CLI; consult
+[`docs/support.md`](docs/support.md) for release claims.
 
 FPEAM requires several other pieces of software to run a complete default scenario. Installation instructions for these dependencies and FPEAM itself are given in the Installing FPEAM and Dependencies section. 
 
@@ -121,9 +207,15 @@ Finally, details on the calculations performed by FPEAM and all simplifying and 
 
 # FPEAM Workflow
 
-FPEAM scenarios can be defined and run either through the graphical user interface or via the command line. The available functionality is the same regardless of how FPEAM is run.
+Current scenarios should be defined and run through the Python API or command
+line. The GUI description below documents a legacy interface and must not be
+used to infer feature parity with the maintained entry points.
 
-## Graphical user interface
+## Legacy graphical user interface
+
+> **Legacy documentation:** the GUI is unmaintained and excluded from the
+> supported release and SoftwareX reviewer workflow. The following description
+> is retained to interpret historical configurations and screenshots.
 
 To open the GUI, first install FPEAM according to the instructions below. After installing, there are two options for running the GUI. Option one is to open the file `AllModuleTab.py`, located in `fpeam/src/FPEAM/gui` in PyCharm, Spyder or another Python integrated developement environment (IDE) and run the file from the IDE. Option two is to open a command prompt or Anaconda prompt (recommended) in the same directory, and execute `python AllModuleTab.py`. Either option will open the GUI and allow scenarios to be run.
 
@@ -149,7 +241,9 @@ Users can also enter `fpeam --help` to see additional command line syntax.
 
 ## Python
 
-FPEAM is written in Python 3 and requires Python 3.5 or above to be installed. First-time users of Python are recommended to install Python via Anaconda, which streamlines installing packages and managing environments. Instructions for installing Anaconda on Windows and macOS are located at [anaconda.com](https://docs.anaconda.com/anaconda/install/). A user guide for Anaconda is also available at [docs.anaconda.com](https://docs.anaconda.com/anaconda/user-guide/).
+The current development and submission target is Python 3.11 or newer through
+the repository's locked Pixi environment. Older Python and Anaconda guidance in
+the legacy sections is not part of the current support contract.
 
 ## Required Python Packages
 
@@ -188,15 +282,21 @@ After all dependencies are installed, download the FPEAM repository from GitHub.
 
 `pip install -e .`
 
-*Please note* that FPEAM cannot be installed using `conda`, only `pip`. The above command will install FPEAM, the default datasets, and the GUI on your computer as a Python module. From this point you may run FPEAM using the GUI or via the command line.
+The editable `pip` command above is retained for historical context. Current
+development uses the Pixi installation at the top of this README. The legacy
+GUI may be present in a source checkout, but it is not part of the supported
+workflow; use the Python API or CLI.
 
-# Graphical User Interface
+# Legacy Graphical User Interface Reference
+
+> This section documents the historical Windows GUI. It is not maintained or
+> tested and is not part of the current supported product surface.
 
 Each sub-section goes over one of the GUI tabs.
 
 ## Home 
 
-![Screenshot of the Home tab on the GUI, with all sections expanded and all inputs as they appear when the GUI is first opened.](https://github.com/NREL/fpeam/blob/master/src/FPEAM/gui/screenshots/home-top.PNG)
+![Screenshot of the Home tab on the GUI, with all sections expanded and all inputs as they appear when the GUI is first opened.](https://github.com/NatLabRockies/fpeam/blob/master/src/FPEAM/gui/screenshots/home-top.PNG)
 
 The Home tab contains the only required inputs for running a scenario, which are the scenario name and the project path. All other inputs are pre-populated with default values, such that FPEAM can quickly be run for a basic, nationwide feedstock production scenario.
 
@@ -212,7 +312,7 @@ All other inputs on the Home tab are parameter values and input datasets that ar
 
 ### Custom Data Filepaths
 
-![Screenshot of the Custom Data Filepaths section on the Home tab](https://github.com/NREL/fpeam/blob/master/src/FPEAM/gui/screenshots/home-customdatafilepaths.PNG)
+![Screenshot of the Custom Data Filepaths section on the Home tab](https://github.com/NatLabRockies/fpeam/blob/master/src/FPEAM/gui/screenshots/home-customdatafilepaths.PNG)
 
 **Equipment use**. The equipment dataset defines the agricultural activities involved in feedstock production. Columns and data types in this dataset are defined in the table below. The equipment dataset defines the equipment used for each agricultural activity (in the default equipment dataset, activities consist of establishment, maintenance, harvest and loading, but additional or alternate activities may be specified as needed) as well as the resources consumed, such as fuel, time, fertilizer, and other agricultural chemicals. Resource rate (amount) units in the equipment dataset must correspond with the units in the feedstock production dataset discussed below, or an error will be given when the data is read into FPEAM. For each activity that involves agricultural equipment, the equipment name must be provided. These are user-defined names that are matched to NONROAD equipment types with the `nonroad_equipment` file discussed further in the NONROAD module section.
 
@@ -283,6 +383,11 @@ TABLE: List of columns in feedstock production data set with data types and desc
 
 **Feedstock Loss Factors**. Feedstock dry matter loss is accounted for using loss factors that represent the losses incurred during specific activities and at several key points along the feedstock supply chain. These loss factors were obtained from [GREET 2018](https://greet.es.anl.gov/), from the Herbaceous Feedstock 2018 State of Technology Report prepared by Idaho National Laboratory [1.], and from values reported in the [2016 Update to the Billion Ton Study, Volume 1](https://www.energy.gov/sites/prod/files/2016/12/f34/2016_billion_ton_report_12.2.16_0.pdf). Factors for the farm gate supply chain stage represent on-field covered storage and biorefinery gate factors represent dry matter lost during on-road transportation.
 
+If a feedstock has no matching loss-factor row, FPEAM retains that feedstock,
+assumes 0% loss for the missing stage, and emits a warning naming the affected
+feedstock. Add an explicit row when a nonzero loss should apply; do not rely on
+the fallback as a scientific estimate.
+
 TABLE: Dry matter loss factors by feedstock and supply chain stage.
 
 | Feedstock | Supply Chain Stage | Dry Matter Loss | Source |
@@ -325,7 +430,7 @@ The truck capacity value for forest residues was also used as a proxy value for 
 
 ### Advanced Options
 
-![Screenshot of the Advanced Options section on the Home Tab](https://github.com/NREL/fpeam/blob/master/src/FPEAM/gui/screenshots/home-advancedoptions.PNG)
+![Screenshot of the Advanced Options section on the Home Tab](https://github.com/NatLabRockies/fpeam/blob/master/src/FPEAM/gui/screenshots/home-advancedoptions.PNG)
 
 **Logging Level**. Select the level of log messages to be displayed in the Results tab and written to a log file as FPEAM runs.
 
@@ -339,7 +444,7 @@ The truck capacity value for forest residues was also used as a proxy value for 
 
 ## MOVES
 
-![Screenshot of the top of the MOVES tab](https://github.com/NREL/fpeam/blob/master/src/FPEAM/gui/screenshots/moves-top.PNG)
+![Screenshot of the top of the MOVES tab](https://github.com/NatLabRockies/fpeam/blob/master/src/FPEAM/gui/screenshots/moves-top.PNG)
 
 Emissions from feedstock transportation are by default calculated using version 2014b of the EPA's MOtor Vehicle Emission Simulator (MOVES) model. FPEAM creates all required input files and runs MOVES in batch mode, using a set of parameters listed below to determine at what level of detail MOVES is run. Following the MOVES run(s), emission rates for vehicle operation and start and hotelling are postprocessed with feedstock production data, truck capacity data and feedstock transportation routes to calculate total pollutant amounts.
 
@@ -357,7 +462,7 @@ Currently the FPEAM MOVES module can only run MOVES at the FIPS (county) level. 
 
 ### Database Connection Parameters
 
-![Screenshot of the Database Connection Parameters section of the MOVES tab.](https://github.com/NREL/fpeam/blob/master/src/FPEAM/gui/screenshots/moves-databaseconnectionparams.PNG)
+![Screenshot of the Database Connection Parameters section of the MOVES tab.](https://github.com/NatLabRockies/fpeam/blob/master/src/FPEAM/gui/screenshots/moves-databaseconnectionparams.PNG)
 
 **Database Host**. The Host is the machine on which the MOVES databases are installed. For users running FPEAM locally, the database host should always be left as the default.
 
@@ -371,7 +476,7 @@ Currently the FPEAM MOVES module can only run MOVES at the FIPS (county) level. 
 
 ### Execution Timeframe
 
-![Screenshot of the Execution Timeframe section of the MOVES tab.](https://github.com/NREL/fpeam/blob/master/src/FPEAM/gui/screenshots/moves-executiontimeframe.PNG)
+![Screenshot of the Execution Timeframe section of the MOVES tab.](https://github.com/NatLabRockies/fpeam/blob/master/src/FPEAM/gui/screenshots/moves-executiontimeframe.PNG)
 
 **Analysis Year**. The year in which feedstock is grown and harvested. This value must match the analysis year defined on the NONROAD tab, and should correspond to the year of the feedstock production dataset being used. If the MOVES and NONROAD years do not match, then FPEAM cannot be run.
 
@@ -385,7 +490,7 @@ This execution timeframe represents a typical post-harvest day for most feedstoc
 
 ### Custom Data Filepaths
 
-![Screenshot of the Custom Data Filepaths section of the MOVES tab.](https://github.com/NREL/fpeam/blob/master/src/FPEAM/gui/screenshots/moves-customdatafilepaths.PNG)
+![Screenshot of the Custom Data Filepaths section of the MOVES tab.](https://github.com/NatLabRockies/fpeam/blob/master/src/FPEAM/gui/screenshots/moves-customdatafilepaths.PNG)
 
 **AVFT**. This dataset ("Alternative Vehicle and Fuels Technology") defines the vehicle fleet  in use during the execution timeframe. Custom AVFT files can be generated using MOVES itself; however, the default file should suffice for present-day and near-future scenarios.
 
@@ -393,7 +498,7 @@ This execution timeframe represents a typical post-harvest day for most feedstoc
 
 ### VMT Fractions
 
-![Screenshot of the VMT Fractions section of the MOVES tab.](https://github.com/NREL/fpeam/blob/master/src/FPEAM/gui/screenshots/moves-vmtfractions.PNG)
+![Screenshot of the VMT Fractions section of the MOVES tab.](https://github.com/NatLabRockies/fpeam/blob/master/src/FPEAM/gui/screenshots/moves-vmtfractions.PNG)
 
 **Restricted** roads are accessed by entrance and exit ramps, including highways. **Unrestricted** roads are all other roads. 
 
@@ -411,7 +516,7 @@ TABLE: Default VMT fraction values.
 
 ### Advanced Options
 
-![Screenshot of the Advanced Options section of the MOVES tab.](https://github.com/NREL/fpeam/blob/master/src/FPEAM/gui/screenshots/moves-advancedoptions.PNG)
+![Screenshot of the Advanced Options section of the MOVES tab.](https://github.com/NatLabRockies/fpeam/blob/master/src/FPEAM/gui/screenshots/moves-advancedoptions.PNG)
 
 **Number of Trucks Used**. The number of trucks used for feedstock transportation. If this number is increased then emissions per vehicle and per vehicle start/stop will increase but emissions for vehicle miles traveled will remain the same. Changing this parameter is unlikely to have a significant impact on the overall pollutant inventory.
 
@@ -421,7 +526,7 @@ TABLE: Default VMT fraction values.
 
 ## NONROAD
 
-![Screenshot of the top of the NONROAD tab.](https://github.com/NREL/fpeam/blob/master/src/FPEAM/gui/screenshots/nonroad-top.PNG)
+![Screenshot of the top of the NONROAD tab.](https://github.com/NatLabRockies/fpeam/blob/master/src/FPEAM/gui/screenshots/nonroad-top.PNG)
 
 **Data Folder**. This directory is where the input and output files associated with NONROAD will be saved. Because NONROAD cannot parse filepaths longer than 30 characters, it is strongly recommended to create the `C:/Nonroad` directory rather than using a Documents or other directory.
 
@@ -431,13 +536,13 @@ TABLE: Default VMT fraction values.
 
 ### Database Connection Parameters
 
-![Screenshot of the Database Connection Parameters section of the NONROAD tab.](https://github.com/NREL/fpeam/blob/master/src/FPEAM/gui/screenshots/nonroad-databaseconnectionparams.PNG)
+![Screenshot of the Database Connection Parameters section of the NONROAD tab.](https://github.com/NatLabRockies/fpeam/blob/master/src/FPEAM/gui/screenshots/nonroad-databaseconnectionparams.PNG)
 
 These values should be identical to the same parameters under the MOVES tab. The **Database Name** refers to the default MOVES database, not the MOVES output database. NONROAD writes results to individual files rather than an output database, and so no output database needs to be specified.
 
 ### Data Labels
 
-![Screenshot of the Data Labels section of the NONROAD tab.](https://github.com/NREL/fpeam/blob/master/src/FPEAM/gui/screenshots/nonroad-datalabels.PNG)
+![Screenshot of the Data Labels section of the NONROAD tab.](https://github.com/NatLabRockies/fpeam/blob/master/src/FPEAM/gui/screenshots/nonroad-datalabels.PNG)
 
 **Feedstock Measure Type** and **Irrigation Feedstock Measure Type**. In the default equipment use dataset, many activities are defined by resource consumption per feedstock measure. The feedstock measure type parameters here define which measure should be used to scale up these activities to calculate total pollutants generated. In the default feedstock production datasets "harvested" is in units of acres, so this feedstock measure type is used to scale activities including fertilizer application, herbicide application, and plowing which are all given per acre in the equipment use dataset. For irrigation, we assume that the entire planted acreage is irrigated (where irrigation is used) and so the feedstock measure type used to scale irrigation activities is "planted". The units are still acres.
 
@@ -447,7 +552,7 @@ These values should be identical to the same parameters under the MOVES tab. The
 
 ### Custom Data Filepaths
 
-![Screenshot of the Custom Data Filepaths section of the NONROAD tab.](https://github.com/NREL/fpeam/blob/master/src/FPEAM/gui/screenshots/nonroad-customdatafilepaths.PNG)
+![Screenshot of the Custom Data Filepaths section of the NONROAD tab.](https://github.com/NatLabRockies/fpeam/blob/master/src/FPEAM/gui/screenshots/nonroad-customdatafilepaths.PNG)
 
 **Irrigation Activity**. This is the dataset derived from the 2012 Farm and Ranch Irrigation Survey, and gives pump use in hours per acre for irrigated corn grain, as well as pump specifications such as horsepower. 
 
@@ -466,31 +571,31 @@ TABLE: Sample entries from the nonroad_equipment input dataset. Equipment descri
 
 ### Operating Temperature
 
-![Screenshot of the Operating Temperature section of the NONROAD tab.](https://github.com/NREL/fpeam/blob/master/src/FPEAM/gui/screenshots/nonroad-operatingtemperature.PNG)
+![Screenshot of the Operating Temperature section of the NONROAD tab.](https://github.com/NatLabRockies/fpeam/blob/master/src/FPEAM/gui/screenshots/nonroad-operatingtemperature.PNG)
 
 These temperatures in degrees Fahrenheit give the minimum, maximum and mean expected ambient (outdoor) temperatures for operation of all agricultural and forestry equipment.
 
 ### Conversion Factors
 
-![Screenshot of the Conversion Factors section of the NONROAD tab.](https://github.com/NREL/fpeam/blob/master/src/FPEAM/gui/screenshots/nonroad-conversionfactors.PNG)
+![Screenshot of the Conversion Factors section of the NONROAD tab.](https://github.com/NatLabRockies/fpeam/blob/master/src/FPEAM/gui/screenshots/nonroad-conversionfactors.PNG)
 
 NONROAD does not directly calculate NH<sub>3</sub> emissions or volatile organic carbon (VOC) emissions or PM<sub>10</sub> emissions, thus these factors are necessary to calculate NH<sub>3</sub> emissions from total diesel consumption, VOC from total hydrocarbon emissions, and PM<sub>2.5</sub>emissions from PM<sub>10</sub> emissions. The NH<sub>3</sub> emission factor is sourced from the [COBRA Screening Model](https://www.epa.gov/statelocalclimate/co-benefits-risk-assessment-cobra-screening-model.) developed by the U.S. EPA, and the total hydrocarbon to VOC conversion factor is sourced from EPA NONROAD Conversion Factors for Hydrocarbon Emission Components. 
 
 ### Advanced Options
 
-![Screenshot of the Advanced Options section of the NONROAD tab.](https://github.com/NREL/fpeam/blob/master/src/FPEAM/gui/screenshots/nonroad-advancedoptions.PNG)
+![Screenshot of the Advanced Options section of the NONROAD tab.](https://github.com/NatLabRockies/fpeam/blob/master/src/FPEAM/gui/screenshots/nonroad-advancedoptions.PNG)
 
 **Encode Names**. NONROAD generates, reads and writes a great many input and output files as it runs. Because NONROAD cannot process filenames longer than 30 characters, the option to encode names converts longer filenames to abbreviated versions. If this option is set to False, NONROAD may not execute properly or may not return all of the expected results.
 
 ## Emission Factors
 
-![Screenshot of the top of the Emission Factors tab.](https://github.com/NREL/fpeam/blob/master/src/FPEAM/gui/screenshots/emissionfactors-top.PNG)
+![Screenshot of the top of the Emission Factors tab.](https://github.com/NatLabRockies/fpeam/blob/master/src/FPEAM/gui/screenshots/emissionfactors-top.PNG)
 
 **Feedstock Measure Type**. As seen previously, the Emission Factors calculation runs off a specific measure of feedstock, in this case `harvested` which is in units of acres. Acres are required because the emission factors calculation also uses resource rates from the equipment dataset, which are in units of mass per acre. An alternative to using `harvested` would be `planted`, although in the default feedstock production datasets the `planted` amounts tend to be higher than `harvested` (that is, more acreage is planted than is harvested) which may over-estimate some pollutants.
 
 ### Custom Data Filepaths
 
-![Screenshot of the Custom Data Filepaths section of the Emission Factors tab.](https://github.com/NREL/fpeam/blob/master/src/FPEAM/gui/screenshots/emissionfactors-customdatafilepaths.PNG)
+![Screenshot of the Custom Data Filepaths section of the Emission Factors tab.](https://github.com/NatLabRockies/fpeam/blob/master/src/FPEAM/gui/screenshots/emissionfactors-customdatafilepaths.PNG)
 
 **Emission Factors**. Default emission factors are provided for each relevant combination of resource subtype and pollutant, as demonstrated in the table below. The unit denominator (both unit columns refer to the emission factor) must match the resource unit from the equipment use dataset. For instance, if insecticide use is quantified as gallons per dry short ton of feedstock, the emission factor here must be in pounds of pollutant per gallon of insecticide. The activity column specifies which supply chain activity causes the resource use and thus the pollutant emissions.
 
@@ -532,13 +637,13 @@ TABLE: The default resource subtype distribution data file defines the nitrogen 
 
 ## Fugitive Dust
 
-![Screenshot of the top of the Fugitive Dust tab.](https://github.com/NREL/fpeam/blob/master/src/FPEAM/gui/screenshots/fugitivedust-top.PNG)
+![Screenshot of the top of the Fugitive Dust tab.](https://github.com/NatLabRockies/fpeam/blob/master/src/FPEAM/gui/screenshots/fugitivedust-top.PNG)
 
 **On-Farm Feedstock Measure Type** and **On-Road Feedstock Measure Type**. Fugitive dust generated on the farm is calculated from PM<sub>10</sub> and PM<sub>2.5</sub> rates per acre, while on-road fugitive dust is calculated from the number of trips required to transport the feedstock. Thus the on-farm fugitive dust is calculated from `harvested` feedstock (units of acres) while on-road fugitive dust is calculated from `production` (units of dry short tons).
 
 ### Custom Data Filepaths
 
-![Screenshot of the Custom Data Filepaths section of the Fugitive Dust tab.](https://github.com/NREL/fpeam/blob/master/src/FPEAM/gui/screenshots/fugitivedust-customdatafilepaths.PNG)
+![Screenshot of the Custom Data Filepaths section of the Fugitive Dust tab.](https://github.com/NatLabRockies/fpeam/blob/master/src/FPEAM/gui/screenshots/fugitivedust-customdatafilepaths.PNG)
 
 **On-Farm Factors**. On-farm fugitive dust is calculated from PM<sub>10</sub> and PM<sub>2.5</ub> emission factors given in this dataset.
 
@@ -609,13 +714,13 @@ Each of these methods is called by the `run` method, which also preprocesses a c
 
 ## NONROAD
 
-The NONROAD module has very similar functionality to the MOVES module; input files for running the model are created and saved, and batch files are used to run NONROAD on the input files. A separate postprocessing method for raw NONROAD output reads in the output files, concatenates the output from various runs together, and adds identifier columns.
+The NONROAD module has similar functionality to the MOVES module. It creates and saves model inputs, then uses Windows batch files or invokes a configured native executable directly on macOS and Linux. A separate postprocessing method reads the raw NONROAD output, concatenates the runs, and adds identifier columns.
 
 The input files NONROAD needs to run are allocate, population and options files, created respectively by the `create_allocate_files`, `create_population_files` and `create_options_files` methods. The allocate files contain indicators for each FIPS within a particular state that, if county-level input data is not provided, are used to allocate state-wide pollutants to the county level. When NONROAD is run via FPEAM, the county-level input data is always provided and so the allocate files are overruled; however, they must be provided for NONROAD to run. The population files are created from the equipment use dataset and information on annual equipment use in the default MOVES database. The `create_population_files` method calculates the number of each equipment type needed per NONROAD run and writes the population to file.
 
 Options files for NONROAD are similar to runspec files for MOVES. They contain specifications for the population and allocate files for a particular NONROAD run, default data, and FPEAM-scenario-specific information such as the year and temperature range. For every valid options file passed to NONROAD, one output file is generated.
 
-After the input files have been generated, the `create_batch_files` method creates batch files for every NONROAD run and master batch files for every state in which NONROAD will be run. The master batch file calls the batch files for the runs defined by the options file.
+On Windows, `create_batch_files` creates one batch file per NONROAD run and a master batch file that calls them. On macOS and Linux, FPEAM instead passes each generated options file directly to the configured native NONROAD executable.
 
 The `run` method calls all other methods including the `postprocess` method. Postprocessing is different for NONROAD than for MOVES because NONROAD writes raw results to individual text files (one file per NONROAD run) with the extension .out. Postprocessing then involves gathering each .out file, extracting the FPEAM-relevant data, calculating a few pollutants that are not returned by NONROAD, and then concatenating and formatting the NONROAD results so they can be combined with the results of other modules.
 

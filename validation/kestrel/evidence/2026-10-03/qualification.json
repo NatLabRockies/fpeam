@@ -1,0 +1,196 @@
+{
+  "schema_version": 1,
+  "qualification": {
+    "status": "passed",
+    "date": "2026-10-03",
+    "finished_at": "2026-10-03T23:40:54Z",
+    "organization": "National Laboratory of the Rockies",
+    "system": "Kestrel",
+    "scheduler": "Slurm",
+    "partition": "short",
+    "cpus_per_task": 8
+  },
+  "software": {
+    "fpeam_revision": "91409235ae96069e0401dcb2a9e2e4321dc1b0aa",
+    "source_archive_sha256": "0c29ce43cc3baf0c06ab1f413f01d2c1cc5c9187c4092bba9aa21e7b4d329854",
+    "plan_id": "cf2f7ea71fa7e3f7895afe5a4ee53e83a7e41023eb79c755a8ab0a78117dc397",
+    "plan_sha256": "f2b2e5992770283bb3fd6a91aa57e717c72bd7d9943cf6c247bfb6294808de28"
+  },
+  "environment": {
+    "operating_system": "Linux 4.18.0-477.10.1.el8_8.x86_64",
+    "java17_container_sha256": "9fc9cd10e15a306d1f3cc74fe108ffb62e7cafc8a2d3db6f92537ad2e0bd2fa0",
+    "mariadb_10_11_13_container_sha256": "b3613b3496fb461ef5bbf41c4cdb8113417c0692aeccc14a2999753170081c52"
+  },
+  "external_models": {
+    "moves": {
+      "version": "MOVES5.0.1-derived",
+      "revision": "6305ff09be1507bbc7a96d688abd0b13fddc54ce",
+      "database": "movesdb20241112",
+      "representative_fips": "51101",
+      "command_line_class_sha256": "5e444a647e70557d4f2c57c6739f1c4ec77505ae28d1b074fa47120dbd34c527",
+      "native_generator_sha256": "1495af508ac5cacb0c819f966735c5fbadfc7ce374f5aa429e6698e16f53e1d2",
+      "native_calculator_sha256": "42f89966129b3b14357e0bce7a2749c03bd1760aa884fd2831545010a9b5bf05",
+      "distance_rate_rows": 2543,
+      "per_vehicle_rate_rows": 43
+    },
+    "nonroad": {
+      "version": "NR08a",
+      "native_executable_sha256": "e2ec498b7e4d3cbfe90e79ffa0f659d0773e3f6dd91694969f9aff85cf403063",
+      "option_files": 15,
+      "output_files": 15
+    }
+  },
+  "work_units": [
+    {
+      "array_index": 0,
+      "unit_id": "moves-bc1060-2017",
+      "module": "MOVES",
+      "input_case": "packaged-2017-bc1060",
+      "resources": [
+        "database:moves-bc1060-2017"
+      ],
+      "isolation": "dedicated node-local MariaDB instance and model tree",
+      "expected_raw_output": "moves_kestrel_2017_raw.csv"
+    },
+    {
+      "array_index": 1,
+      "unit_id": "nonroad-bc1060-2017",
+      "module": "NONROAD",
+      "input_case": "packaged-2017-bc1060",
+      "resources": [
+        "database:nonroad-bc1060-2017"
+      ],
+      "isolation": "dedicated node-local data and output tree",
+      "expected_raw_output": "nonroad_kestrel_2017_raw.csv"
+    }
+  ],
+  "jobs": [
+    {
+      "job_id": "18900249",
+      "purpose": "stage immutable software and run inputs",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "started_at": "2026-10-03T22:29:49Z",
+      "finished_at": "2026-10-03T22:30:22Z",
+      "node": "x1007c3s3b0n0"
+    },
+    {
+      "job_id": "18900250",
+      "purpose": "controlled two-unit array",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "started_at": "2026-10-03T23:34:09Z",
+      "finished_at": "2026-10-03T23:35:42Z",
+      "node": "x1006c0s2b1n1",
+      "array_tasks": {
+        "0": "MOVES controlled failure",
+        "1": "NONROAD completion"
+      }
+    },
+    {
+      "job_id": "18900501",
+      "array_job_id": "18900250",
+      "array_task_id": 0,
+      "purpose": "controlled MOVES failure with database intentionally unavailable",
+      "state": "FAILED",
+      "exit_code": "1:0",
+      "started_at": "2026-10-03T23:32:47Z",
+      "finished_at": "2026-10-03T23:33:34Z",
+      "node": "x1006c0s2b1n1",
+      "expected": true
+    },
+    {
+      "job_id": "18900251",
+      "purpose": "verify incomplete collection rejection",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "started_at": "2026-10-03T23:35:44Z",
+      "finished_at": "2026-10-03T23:36:32Z",
+      "node": "x3000c0s31b0n0",
+      "collection_rejected_as_expected": true,
+      "collector_exit_status": 2
+    },
+    {
+      "job_id": "18900252",
+      "purpose": "retry MOVES work unit",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "started_at": "2026-10-03T23:36:49Z",
+      "finished_at": "2026-10-03T23:40:01Z",
+      "node": "x1006c0s3b0n1"
+    },
+    {
+      "job_id": "18900253",
+      "purpose": "collect complete work plan",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "started_at": "2026-10-03T23:40:03Z",
+      "finished_at": "2026-10-03T23:40:54Z",
+      "node": "x3000c0s27b0n0"
+    }
+  ],
+  "results": {
+    "collection": {
+      "completed": 2,
+      "failed": 0,
+      "unit_ids": [
+        "moves-bc1060-2017",
+        "nonroad-bc1060-2017"
+      ]
+    },
+    "moves": {
+      "attempts": 2,
+      "first_attempt_status": "failed",
+      "final_status": "complete",
+      "raw_output_sha256": "59de36d3a29d9d4c01bc4386a6e5c8698304216a0a7ffd1e8a0749eb9ff851e5",
+      "raw_output_bytes": 86436
+    },
+    "nonroad": {
+      "attempts": 1,
+      "final_status": "complete",
+      "raw_output_sha256": "dcb346ecbe6dcad5618d5fff19d1c6ff202649c84949ffc2408886d8a9f3326c",
+      "raw_output_bytes": 166414
+    }
+  },
+  "comparison": {
+    "tool": "validation/kestrel/compare_outputs.py",
+    "relative_tolerance": 1e-06,
+    "passed": true,
+    "moves": {
+      "baseline_sha256": "bc0957949b5b36a0587c19af4669221086ad8e8bcea796754c1975e793eb33f3",
+      "candidate_sha256": "59de36d3a29d9d4c01bc4386a6e5c8698304216a0a7ffd1e8a0749eb9ff851e5",
+      "candidate_selector": {
+        "feedstock_measure": "production"
+      },
+      "rows": 96,
+      "keys_match": true,
+      "all_values_positive": true,
+      "baseline_total": 333556.7490114729,
+      "candidate_total": 333556.74901147274,
+      "maximum_absolute_difference": 4.3655745685100555e-11,
+      "maximum_relative_difference": 4.912612329644441e-16,
+      "passed": true
+    },
+    "nonroad": {
+      "baseline_sha256": "5b21858f9355567ae8fd942c00bfbe0ce36f705682470616a32b32c8e7ca248f",
+      "candidate_sha256": "dcb346ecbe6dcad5618d5fff19d1c6ff202649c84949ffc2408886d8a9f3326c",
+      "candidate_selector": {
+        "feedstock_measure": "harvested"
+      },
+      "rows": 240,
+      "keys_match": true,
+      "all_values_positive": true,
+      "baseline_total": 6946543.026141548,
+      "candidate_total": 6946543.026141548,
+      "maximum_absolute_difference": 0.0,
+      "maximum_relative_difference": 0.0,
+      "passed": true
+    }
+  },
+  "limits": [
+    "The qualification covers two pre-partitioned, isolated FPEAM work units and one bounded 2017 input case per external model.",
+    "It does not measure performance, scaling, throughput, or scientific accuracy.",
+    "The repository provides a Slurm qualification harness, not automatic scheduler submission, model-aware partitioning, or distributed locking.",
+    "Detailed MOVES version-comparison and performance results are reserved for separate publications."
+  ]
+}

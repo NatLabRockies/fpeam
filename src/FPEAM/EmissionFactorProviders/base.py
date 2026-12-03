@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-FPEAM
 """Abstract base class for emission-factor providers."""
 
 import abc

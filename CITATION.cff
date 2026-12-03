@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: >-
+  If you use FPEAM in research, please cite the software release and the
+  research publication associated with that release.
+title: Feedstock Production Emissions to Air Model
+abstract: >-
+  FPEAM calculates spatially explicit inventories of air-pollutant emissions
+  from agricultural production and feedstock transportation for bioenergy
+  supply scenarios.
+type: software
+authors:
+  - family-names: Hettinger
+    given-names: Dylan
+  - family-names: Hanes
+    given-names: Rebecca
+  - family-names: Eberle
+    given-names: Annika
+  - family-names: Ravi
+    given-names: Vikram
+version: 2.6.0
+license-url: https://github.com/NatLabRockies/fpeam/blob/v2.6.0/LICENSE.md
+repository-code: https://github.com/NatLabRockies/fpeam
+url: https://www.nlr.gov/research/software/fpeam-feedstock-production-to-air-emissions-model
+keywords:
+  - air emissions
+  - agricultural production
+  - bioenergy
+  - emission inventory
+  - feedstock supply chain

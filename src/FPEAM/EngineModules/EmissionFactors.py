@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-FPEAM
 from .Module import Module
 from .. import utils
 from ..Data import EmissionFactor, ResourceDistribution, GeophysicalContext
@@ -230,16 +231,6 @@ class EmissionFactors(Module):
 
         return _df
 
-    # Reference (neutral) climate defaults — must match AmmoniaFertilizerProvider's
-    # documented reference conditions so missing/uncovered regions behave identically
-    # to "no context supplied".
-    _GEOPHYSICAL_DEFAULTS = {
-        "temperature_c": 20.0,
-        "wind_speed_m_s": 2.0,
-        "precipitation_mm": 0.0,
-        "soil_ph": 7.0,
-    }
-
     def _get_dynamic_factors(self, base):
         """Build provider input records (region × resource_subtype × geophysical
         context) and return a production×equipment×rate frame with an
@@ -261,15 +252,10 @@ class EmissionFactors(Module):
         if self._geophysical_context is not None:
             _records = _records.merge(self._geophysical_context, on="region", how="left")
 
-        # Fill missing/uncovered-region climate columns with neutral reference
-        # defaults so results are identical to "no context supplied" for those rows.
-        for _col, _default in self._GEOPHYSICAL_DEFAULTS.items():
-            if _col in _records.columns:
-                _records[_col] = _records[_col].fillna(_default)
-            else:
-                _records[_col] = _default
-
-        _rates = self._provider.factors(_records)
+        # Calculate each resource rate once. Apply crop-specific shares only
+        # when joining the rates back to the resource distribution.
+        _rate_records = _records.drop(columns=["feedstock", "distribution"]).drop_duplicates()
+        _rates = self._provider.factors(_rate_records)
         _rates = _rates.merge(
             _records[["feedstock", "region", "resource", "resource_subtype", "distribution"]],
             on=["region", "resource", "resource_subtype"],

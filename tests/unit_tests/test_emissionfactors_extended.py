@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-FPEAM
 """Edge-case tests for EmissionFactors module.
 
 These complement the golden-CSV regression in test_emissionfactors.py with
@@ -12,8 +13,15 @@ from FPEAM.IO import load_configs, _resource_path, CONFIG_FOLDER
 
 
 @pytest.fixture(scope="module")
-def ef_config():
-    return load_configs(_resource_path("%s/run_config.ini" % CONFIG_FOLDER))
+def ef_config(tmp_path_factory):
+    loaded = load_configs(
+        _resource_path("%s/run_config.ini" % CONFIG_FOLDER),
+        _resource_path("%s/emissionfactors.ini" % CONFIG_FOLDER),
+    )
+    config = loaded["emissionfactors"]
+    config["scenario_name"] = loaded["run_config"]["scenario_name"]
+    config["project_path"] = str(tmp_path_factory.mktemp("emissionfactors-extended-output"))
+    return config
 
 
 def _make_equipment(feedstock="corn grain", resource="nitrogen", rate=1.0):

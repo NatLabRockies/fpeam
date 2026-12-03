@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-FPEAM
 """Input and output helper utilities."""
 
 import os
@@ -13,6 +14,10 @@ DATA_FOLDER = "data"
 LOGGER = utils.logger(name=__name__)
 
 _FPEAM_PKG = importlib.resources.files("FPEAM")
+_DATABASE_PASSWORD_ENVIRONMENT = (
+    ("moves", "moves_db_pass", "FPEAM_MOVES_DB_PASS"),
+    ("nonroad", "nonroad_db_pass", "FPEAM_NONROAD_DB_PASS"),
+)
 
 
 def _resource_path(relpath):
@@ -54,6 +59,15 @@ def load_configs(*fpath):
         except (configobj.ConfigObjError, IOError):
             LOGGER.exception("Fatal error in config file %s" % _config_fpath)
             raise
+
+    # Keep database credentials out of work-plan manifests and staged config
+    # files. Environment values deliberately take precedence over every file,
+    # including the package-local override loaded above.
+    for _section, _key, _environment_name in _DATABASE_PASSWORD_ENVIRONMENT:
+        if _environment_name in os.environ:
+            if _section not in _config:
+                _config[_section] = {}
+            _config[_section][_key] = os.environ[_environment_name]
 
     return _config
 

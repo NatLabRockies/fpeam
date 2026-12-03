@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-FPEAM
 """Integration test for FPEAM orchestrator — collect() and summarize().
 
 Runs the FPEAM class end-to-end with the EmissionFactors module using
@@ -13,6 +14,7 @@ Verifies:
   types in the full results frame, output files are non-empty.
 """
 
+import logging
 import os
 import pytest
 from configobj import ConfigObj
@@ -122,6 +124,21 @@ class TestFPEAMCollect:
             fpeam.run()
         assert (fpeam.results["unit_numerator"] == "lb pollutant").all()
         assert (fpeam.results["unit_denominator"] == "county-year").all()
+
+    def test_collect_missing_loss_factor_defaults_to_zero_and_warns(self, fpeam_run_config, caplog):
+        """Feedstocks absent from the loss table retain delivered-measure rows."""
+        config, project = fpeam_run_config
+        with caplog.at_level(logging.WARNING):
+            with FPEAM(run_config=config) as fpeam:
+                fpeam.run()
+
+        barley = fpeam.results[fpeam.results["feedstock"] == "barley"]
+        totals = barley.groupby("feedstock_measure")["feedstock_amount"].sum()
+
+        assert totals["at farm gate"] == pytest.approx(totals["production"])
+        assert totals["at biorefinery"] == pytest.approx(totals["production"])
+        assert "barley" in caplog.text
+        assert "0% loss" in caplog.text
 
 
 class TestFPEAMSummarize:

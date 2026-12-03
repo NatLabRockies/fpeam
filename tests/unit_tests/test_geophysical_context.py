@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-FPEAM
 """Tests for GeophysicalContext data class."""
 
 import pytest

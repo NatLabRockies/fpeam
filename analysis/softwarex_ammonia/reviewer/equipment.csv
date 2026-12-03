@@ -1,0 +1,136 @@
+feedstock,tillage_type,equipment_group,rotation_year,activity,equipment_name,equipment_horsepower,resource,rate,unit_numerator,unit_denominator
+corn grain,conventional tillage,7,1,establishment,tractor 2wd 160 hp,160,diesel,0.628571429,gallon,acre
+corn grain,conventional tillage,7,1,establishment,tractor 2wd 175 hp,175,diesel,0.845947266,gallon,acre
+corn grain,conventional tillage,7,1,establishment,tractor 2wd 175 hp,175,diesel,2.0625,gallon,acre
+corn grain,conventional tillage,7,1,establishment,tractor 2wd 175 hp,175,diesel,0.587952489,gallon,acre
+corn grain,conventional tillage,7,1,harvest,combine with row header (2wd),390,diesel,3.830357143,gallon,acre
+corn grain,conventional tillage,7,1,harvest,single-axle truck (2 ton),250,diesel,3.382936508,gallon,acre
+corn grain,conventional tillage,7,1,maintenance,tractor 2wd 160 hp,160,diesel,0.281183432,gallon,acre
+corn grain,conventional tillage,7,1,maintenance,tractor 2wd 175 hp,175,diesel,1.008831522,gallon,acre
+corn grain,conventional tillage,7,1,maintenance,tractor 2wd 160 hp,160,herbicide,3.48,pound,acre
+corn grain,conventional tillage,7,1,establishment,tractor 2wd 175 hp,175,insecticide,1.05,pound,acre
+corn grain,conventional tillage,7,1,establishment,tractor 2wd 175 hp,175,k2o,36,pound,acre
+corn grain,conventional tillage,7,1,establishment,tractor 2wd 160 hp,160,lime,1000,pound,acre
+corn grain,conventional tillage,7,1,establishment,tractor 2wd 175 hp,175,nitrogen,127,pound,acre
+corn grain,conventional tillage,7,1,establishment,tractor 2wd 175 hp,175,p2o5,56,pound,acre
+corn grain,conventional tillage,7,1,establishment,tractor 2wd 160 hp,160,time,0.087301587,hour,acre
+corn grain,conventional tillage,7,1,establishment,tractor 2wd 175 hp,175,time,0.107421875,hour,acre
+corn grain,conventional tillage,7,1,establishment,tractor 2wd 175 hp,175,time,0.261904762,hour,acre
+corn grain,conventional tillage,7,1,establishment,tractor 2wd 175 hp,175,time,0.074660634,hour,acre
+corn grain,conventional tillage,7,1,harvest,combine with row header (2wd),390,time,0.218253968,hour,acre
+corn grain,conventional tillage,7,1,maintenance,tractor 2wd 160 hp,160,time,0.039053254,hour,acre
+corn grain,conventional tillage,7,1,maintenance,tractor 2wd 175 hp,175,time,0.12810559,hour,acre
+corn grain,conventional tillage,8,1,establishment,tractor 2wd 100 hp,100,diesel,0.175739645,gallon,acre
+corn grain,conventional tillage,8,1,establishment,tractor 2wd 100 hp,100,diesel,0.283613445,gallon,acre
+corn grain,conventional tillage,8,1,establishment,tractor 2wd 100 hp,100,diesel,0.392857143,gallon,acre
+corn grain,conventional tillage,8,1,establishment,tractor 2wd 135 hp,135,diesel,0.652587891,gallon,acre
+corn grain,conventional tillage,8,1,establishment,tractor 2wd 135 hp,135,diesel,1.591071429,gallon,acre
+corn grain,conventional tillage,8,1,establishment,tractor 2wd 135 hp,135,diesel,0.453563348,gallon,acre
+corn grain,conventional tillage,8,1,harvest,combine with row header (2wd),390,diesel,3.830357143,gallon,acre
+corn grain,conventional tillage,8,1,harvest,single-axle truck (2 ton),250,diesel,3.382936508,gallon,acre
+corn grain,conventional tillage,8,1,maintenance,tractor 2wd 100 hp,100,diesel,0.475961539,gallon,acre
+corn grain,conventional tillage,8,1,maintenance,tractor 2wd 135 hp,135,diesel,0.77824146,gallon,acre
+corn grain,conventional tillage,8,1,establishment,tractor 2wd 100 hp,100,herbicide,3.35,pound,acre
+corn grain,conventional tillage,8,1,establishment,tractor 2wd 100 hp,100,insecticide,1.3125,pound,acre
+corn grain,conventional tillage,8,1,establishment,tractor 2wd 135 hp,135,k2o,20,pound,acre
+corn grain,conventional tillage,8,1,establishment,tractor 2wd 100 hp,100,lime,500,pound,acre
+corn grain,conventional tillage,8,1,establishment,tractor 2wd 135 hp,135,nitrogen,10,pound,acre
+corn grain,conventional tillage,8,1,maintenance,tractor 2wd 100 hp,100,nitrogen,65.6,pound,acre
+corn grain,conventional tillage,8,1,establishment,tractor 2wd 135 hp,135,p2o5,30,pound,acre
+corn grain,conventional tillage,8,1,establishment,tractor 2wd 100 hp,100,time,0.039053254,hour,acre
+corn grain,conventional tillage,8,1,establishment,tractor 2wd 100 hp,100,time,0.06302521,hour,acre
+corn grain,conventional tillage,8,1,establishment,tractor 2wd 100 hp,100,time,0.087301587,hour,acre
+corn grain,conventional tillage,8,1,establishment,tractor 2wd 135 hp,135,time,0.107421875,hour,acre
+corn grain,conventional tillage,8,1,establishment,tractor 2wd 135 hp,135,time,0.261904762,hour,acre
+corn grain,conventional tillage,8,1,establishment,tractor 2wd 135 hp,135,time,0.074660634,hour,acre
+corn grain,conventional tillage,8,1,harvest,combine with row header (2wd),390,time,0.218253968,hour,acre
+corn grain,conventional tillage,8,1,maintenance,tractor 2wd 100 hp,100,time,0.105769231,hour,acre
+corn grain,conventional tillage,8,1,maintenance,tractor 2wd 135 hp,135,time,0.12810559,hour,acre
+corn grain,no tillage,7,1,establishment,tractor 2wd 205 hp,205,diesel,0.360266272,gallon,acre
+corn grain,no tillage,7,1,establishment,tractor 2wd 205 hp,205,diesel,0.805357143,gallon,acre
+corn grain,no tillage,7,1,establishment,tractor 2wd 205 hp,205,diesel,0.805357143,gallon,acre
+corn grain,no tillage,7,1,establishment,tractor 2wd 290 hp,290,diesel,3.417857143,gallon,acre
+corn grain,no tillage,7,1,harvest,combine with row header (2wd),390,diesel,3.830357143,gallon,acre
+corn grain,no tillage,7,1,harvest,single-axle truck (2 ton),250,diesel,3.382936508,gallon,acre
+corn grain,no tillage,7,1,maintenance,tractor 2wd 205 hp,205,diesel,0.360266272,gallon,acre
+corn grain,no tillage,7,1,establishment,tractor 2wd 205 hp,205,herbicide,0.75,pound,acre
+corn grain,no tillage,7,1,maintenance,tractor 2wd 205 hp,205,herbicide,0.75,pound,acre
+corn grain,no tillage,7,1,establishment,tractor 2wd 290 hp,290,insecticide,1.05,pound,acre
+corn grain,no tillage,7,1,establishment,tractor 2wd 205 hp,205,k2o,36,pound,acre
+corn grain,no tillage,7,1,establishment,tractor 2wd 205 hp,205,lime,1000,pound,acre
+corn grain,no tillage,7,1,establishment,tractor 2wd 205 hp,205,nitrogen,127,pound,acre
+corn grain,no tillage,7,1,establishment,tractor 2wd 205 hp,205,p2o5,56,pound,acre
+corn grain,no tillage,7,1,establishment,tractor 2wd 205 hp,205,time,0.039053254,hour,acre
+corn grain,no tillage,7,1,establishment,tractor 2wd 205 hp,205,time,0.087301587,hour,acre
+corn grain,no tillage,7,1,establishment,tractor 2wd 205 hp,205,time,0.087301587,hour,acre
+corn grain,no tillage,7,1,establishment,tractor 2wd 290 hp,290,time,0.261904762,hour,acre
+corn grain,no tillage,7,1,harvest,combine with row header (2wd),390,time,0.218253968,hour,acre
+corn grain,no tillage,7,1,maintenance,tractor 2wd 205 hp,205,time,0.039053254,hour,acre
+corn grain,no tillage,8,1,establishment,tractor 2wd 135 hp,135,diesel,0.642548077,gallon,acre
+corn grain,no tillage,8,1,establishment,tractor 2wd 135 hp,135,diesel,1.591071429,gallon,acre
+corn grain,no tillage,8,1,establishment,tractor 2wd 135 hp,135,diesel,0.237248521,gallon,acre
+corn grain,no tillage,8,1,harvest,combine with row header (2wd),390,diesel,3.830357143,gallon,acre
+corn grain,no tillage,8,1,harvest,single-axle truck (2 ton),250,diesel,3.382936508,gallon,acre
+corn grain,no tillage,8,1,maintenance,tractor 2wd 135 hp,135,diesel,0.237248521,gallon,acre
+corn grain,no tillage,8,1,maintenance,tractor 2wd 135 hp,135,diesel,0.237248521,gallon,acre
+corn grain,no tillage,8,1,establishment,tractor 2wd 135 hp,135,herbicide,1.2,pound,acre
+corn grain,no tillage,8,1,maintenance,tractor 2wd 135 hp,135,herbicide,1.645,pound,acre
+corn grain,no tillage,8,1,maintenance,tractor 2wd 135 hp,135,herbicide,0.475,pound,acre
+corn grain,no tillage,8,1,maintenance,tractor 2wd 135 hp,135,insecticide,1.3065,pound,acre
+corn grain,no tillage,8,1,maintenance,tractor 2wd 135 hp,135,insecticide,1.3065,pound,acre
+corn grain,no tillage,8,1,establishment,tractor 2wd 135 hp,135,nitrogen,65.6,pound,acre
+corn grain,no tillage,8,1,establishment,tractor 2wd 135 hp,135,nitrogen,15.3,pound,acre
+corn grain,no tillage,8,1,establishment,tractor 2wd 135 hp,135,p2o5,39.1,pound,acre
+corn grain,no tillage,8,1,establishment,tractor 2wd 135 hp,135,time,0.105769231,hour,acre
+corn grain,no tillage,8,1,establishment,tractor 2wd 135 hp,135,time,0.261904762,hour,acre
+corn grain,no tillage,8,1,establishment,tractor 2wd 135 hp,135,time,0.039053254,hour,acre
+corn grain,no tillage,8,1,harvest,combine with row header (2wd),390,time,0.218253968,hour,acre
+corn grain,no tillage,8,1,maintenance,tractor 2wd 135 hp,135,time,0.039053254,hour,acre
+corn grain,no tillage,8,1,maintenance,tractor 2wd 135 hp,135,time,0.039053254,hour,acre
+corn grain,reduced tillage,7,1,establishment,tractor 2wd 160 hp,160,diesel,0.628571429,gallon,acre
+corn grain,reduced tillage,7,1,establishment,tractor 2wd 175 hp,175,diesel,0.845947266,gallon,acre
+corn grain,reduced tillage,7,1,establishment,tractor 2wd 175 hp,175,diesel,2.0625,gallon,acre
+corn grain,reduced tillage,7,1,establishment,tractor 2wd 175 hp,175,diesel,0.587952489,gallon,acre
+corn grain,reduced tillage,7,1,harvest,combine with row header (2wd),390,diesel,3.830357143,gallon,acre
+corn grain,reduced tillage,7,1,harvest,single-axle truck (2 ton),250,diesel,3.382936508,gallon,acre
+corn grain,reduced tillage,7,1,maintenance,tractor 2wd 160 hp,160,diesel,0.281183432,gallon,acre
+corn grain,reduced tillage,7,1,maintenance,tractor 2wd 175 hp,175,diesel,1.008831522,gallon,acre
+corn grain,reduced tillage,7,1,maintenance,tractor 2wd 160 hp,160,herbicide,3.48,pound,acre
+corn grain,reduced tillage,7,1,establishment,tractor 2wd 175 hp,175,insecticide,1.05,pound,acre
+corn grain,reduced tillage,7,1,establishment,tractor 2wd 175 hp,175,k2o,36,pound,acre
+corn grain,reduced tillage,7,1,establishment,tractor 2wd 160 hp,160,lime,1000,pound,acre
+corn grain,reduced tillage,7,1,establishment,tractor 2wd 175 hp,175,nitrogen,127,pound,acre
+corn grain,reduced tillage,7,1,establishment,tractor 2wd 175 hp,175,p2o5,56,pound,acre
+corn grain,reduced tillage,7,1,establishment,tractor 2wd 160 hp,160,time,0.087301587,hour,acre
+corn grain,reduced tillage,7,1,establishment,tractor 2wd 175 hp,175,time,0.107421875,hour,acre
+corn grain,reduced tillage,7,1,establishment,tractor 2wd 175 hp,175,time,0.261904762,hour,acre
+corn grain,reduced tillage,7,1,establishment,tractor 2wd 175 hp,175,time,0.074660634,hour,acre
+corn grain,reduced tillage,7,1,harvest,combine with row header (2wd),390,time,0.218253968,hour,acre
+corn grain,reduced tillage,7,1,maintenance,tractor 2wd 160 hp,160,time,0.039053254,hour,acre
+corn grain,reduced tillage,7,1,maintenance,tractor 2wd 175 hp,175,time,0.12810559,hour,acre
+corn grain,reduced tillage,8,1,establishment,tractor 2wd 100 hp,100,diesel,0.175739645,gallon,acre
+corn grain,reduced tillage,8,1,establishment,tractor 2wd 100 hp,100,diesel,0.283613445,gallon,acre
+corn grain,reduced tillage,8,1,establishment,tractor 2wd 100 hp,100,diesel,0.392857143,gallon,acre
+corn grain,reduced tillage,8,1,establishment,tractor 2wd 135 hp,135,diesel,0.652587891,gallon,acre
+corn grain,reduced tillage,8,1,establishment,tractor 2wd 135 hp,135,diesel,1.591071429,gallon,acre
+corn grain,reduced tillage,8,1,establishment,tractor 2wd 135 hp,135,diesel,0.453563348,gallon,acre
+corn grain,reduced tillage,8,1,harvest,combine with row header (2wd),390,diesel,3.830357143,gallon,acre
+corn grain,reduced tillage,8,1,harvest,single-axle truck (2 ton),250,diesel,3.382936508,gallon,acre
+corn grain,reduced tillage,8,1,maintenance,tractor 2wd 100 hp,100,diesel,0.475961539,gallon,acre
+corn grain,reduced tillage,8,1,maintenance,tractor 2wd 135 hp,135,diesel,0.77824146,gallon,acre
+corn grain,reduced tillage,8,1,establishment,tractor 2wd 100 hp,100,herbicide,3.35,pound,acre
+corn grain,reduced tillage,8,1,establishment,tractor 2wd 100 hp,100,insecticide,1.3125,pound,acre
+corn grain,reduced tillage,8,1,establishment,tractor 2wd 135 hp,135,k2o,20,pound,acre
+corn grain,reduced tillage,8,1,establishment,tractor 2wd 100 hp,100,lime,500,pound,acre
+corn grain,reduced tillage,8,1,establishment,tractor 2wd 135 hp,135,nitrogen,10,pound,acre
+corn grain,reduced tillage,8,1,maintenance,tractor 2wd 100 hp,100,nitrogen,65.6,pound,acre
+corn grain,reduced tillage,8,1,establishment,tractor 2wd 135 hp,135,p2o5,30,pound,acre
+corn grain,reduced tillage,8,1,establishment,tractor 2wd 100 hp,100,time,0.039053254,hour,acre
+corn grain,reduced tillage,8,1,establishment,tractor 2wd 100 hp,100,time,0.06302521,hour,acre
+corn grain,reduced tillage,8,1,establishment,tractor 2wd 100 hp,100,time,0.087301587,hour,acre
+corn grain,reduced tillage,8,1,establishment,tractor 2wd 135 hp,135,time,0.107421875,hour,acre
+corn grain,reduced tillage,8,1,establishment,tractor 2wd 135 hp,135,time,0.261904762,hour,acre
+corn grain,reduced tillage,8,1,establishment,tractor 2wd 135 hp,135,time,0.074660634,hour,acre
+corn grain,reduced tillage,8,1,harvest,combine with row header (2wd),390,time,0.218253968,hour,acre
+corn grain,reduced tillage,8,1,maintenance,tractor 2wd 100 hp,100,time,0.105769231,hour,acre
+corn grain,reduced tillage,8,1,maintenance,tractor 2wd 135 hp,135,time,0.12810559,hour,acre

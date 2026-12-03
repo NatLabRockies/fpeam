@@ -1,0 +1,35 @@
+# CONUS downscaling parameter set for AmmoniaFertilizerProvider.
+#
+# base_rate_nh3 is unchanged from the bundled default: the pre-existing FPEAM
+# static NH3 emission factors, which per the FPEAM README derive from Goebes,
+# Strader and Davidson (2003), doi:10.1016/S1352-2310(03)00129-8.
+#
+# Only the reference condition differs from the bundled default. The bundled
+# default uses the published measurement reference of Zhan et al. (2021)
+# Table S3, 20 C and pH 7.0. The Goebes base rates are United States
+# national-average factors, not measurements at that condition. Applying
+# modifiers normalised to 20 C and pH 7.0 would therefore shift the national
+# total because of the arbitrary reference rather than new activity data.
+#
+# The reference is therefore set here to CONUS corn-cropland conditions so
+# that the modifiers redistribute the national total spatially without
+# changing it. Weights use only rows whose feedstock_measure is "production"
+# and whose unit is dry short tons. They do not mix production with acreage or
+# yield rows. ph_ref and w_ref_m_s are the 2017 corn-production-weighted means
+# over the 2,428 producing counties covered by the context table. t_ref_c is
+# the effective temperature that makes the production-weighted mean of the
+# full three-driver modifier exactly one. It is not the arithmetic mean because
+# the temperature response is exponential and the drivers are correlated.
+#
+# Drivers: NOAA nClimDiv climate-division May-September temperature normals
+# (1991-2020 normal period, mean daily temperature); NOAA NCEI
+# 2023 Local Climatological Data annual summaries for 10 m wind by state;
+# NRCS gSSURGO 1 km soil pH (1:1 H2O) averaged over NASS Cropland Data Layer
+# 2021 corn pixels, falling back to all cultivated pixels. Counties with no
+# cultivated pixels are excluded; no whole-county fallback is used.
+resource_subtype,base_rate_nh3,t_ref_c,ph_ref,w_ref_m_s,p_ref_mm
+anhydrous ammonia,0.040,21.071912050567434,6.697215684693833,4.0117311988552204,0
+ammonium nitrate,0.008,21.071912050567434,6.697215684693833,4.0117311988552204,0
+ammonium sulfate,0.088,21.071912050567434,6.697215684693833,4.0117311988552204,0
+urea,0.025,21.071912050567434,6.697215684693833,4.0117311988552204,0
+nitrogen solutions,0.028,21.071912050567434,6.697215684693833,4.0117311988552204,0

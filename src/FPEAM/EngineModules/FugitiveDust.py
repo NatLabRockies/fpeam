@@ -1,8 +1,10 @@
+# SPDX-License-Identifier: LicenseRef-FPEAM
 import numpy as np
 import pandas as pd
 from FPEAM import utils
 from .Module import Module
 from ..Data import FugitiveDustFactors, SiltContent, FugitiveDustOnroadConstants
+from ..loss_factors import aggregate_remaining_fraction
 
 LOGGER = utils.logger(name=__name__)
 
@@ -156,29 +158,25 @@ class FugitiveDust(Module):
         :return: None
         """
 
-        # apply feedstock loss factors for on-farm dry matter losses, since
-        # trips should be calculated based on farm-gate feedstock amounts
-        self.feedstock_loss_factors.eval("dry_matter_remaining = 1 - dry_matter_loss", inplace=True)
-
-        # pull out only on-farm feedstock losses
-        _loss_factors_farmgate = self.feedstock_loss_factors[
-            self.feedstock_loss_factors.supply_chain_stage.isin(["farm gate"])
-        ]
-
-        # calculate total losses on farm, remove unnecessary columns
-        # select only numeric-compatible columns before .prod() to avoid
-        # pandas 2.x TypeError on string columns
-        _loss_factors_farmgate = (
-            _loss_factors_farmgate[["feedstock", "dry_matter_remaining"]]
-            .groupby(["feedstock"], as_index=False)
-            .prod()[["feedstock", "dry_matter_remaining"]]
-        )
-
         # grab relevant prod data frame - preprocessed in init
         _prod = self.prod_onroad
 
+        # apply feedstock loss factors for on-farm dry matter losses, since
+        # trips should be calculated based on farm-gate feedstock amounts
+        _loss_factors_farmgate = aggregate_remaining_fraction(
+            self.feedstock_loss_factors,
+            feedstocks=_prod["feedstock"],
+            stages={"farm gate"},
+            context="farm-gate",
+        )
+
         # merge loss factors with prod df
-        _df = _prod.merge(_loss_factors_farmgate, on="feedstock")
+        _df = _prod.merge(
+            _loss_factors_farmgate,
+            on="feedstock",
+            how="left",
+            validate="many_to_one",
+        )
 
         # calculate farmgate feedstock amount by applying loss factors
         _df["feedstock_amount"] = _df["feedstock_amount"] * _df["dry_matter_remaining"]

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-FPEAM
 """Smoke tests for FPEAM.Router using a small synthetic road graph."""
 
 import pytest
@@ -124,3 +125,53 @@ class TestRouterNodeZero:
         result = router_with_node_zero.get_route(start=(0.0, 0.0), end=(0.0, 1.0))
         assert not result.empty
         assert "17001" in result["region_transportation"].values
+
+
+@pytest.fixture(scope="module")
+def disconnected_router():
+    """Graph with two valid but disconnected components."""
+    edges = pd.DataFrame(
+        [
+            {
+                "edge_id": 1,
+                "statefp": "17",
+                "countyfp": "001",
+                "u_of_edge": 1,
+                "v_of_edge": 2,
+                "weight": 1000.0,
+                "fclass": 1,
+            },
+            {
+                "edge_id": 2,
+                "statefp": "17",
+                "countyfp": "003",
+                "u_of_edge": 3,
+                "v_of_edge": 4,
+                "weight": 1000.0,
+                "fclass": 1,
+            },
+        ]
+    )
+    node_map = pd.DataFrame(
+        [
+            {"node_id": 1, "x": 0.0, "y": 0.0},
+            {"node_id": 2, "x": 0.0, "y": 1.0},
+            {"node_id": 3, "x": 10.0, "y": 10.0},
+            {"node_id": 4, "x": 10.0, "y": 11.0},
+        ]
+    )
+    return Router(edges=edges, node_map=node_map, memory=None)
+
+
+def test_disconnected_route_raises_actionable_error(disconnected_router):
+    """A disconnected graph reports coordinates and snapped node identifiers."""
+    with pytest.raises(RuntimeError) as exc_info:
+        disconnected_router.get_route(start=(0.0, 0.0), end=(10.0, 11.0))
+
+    message = str(exc_info.value)
+    assert "No route could be found" in message
+    assert "(0.0, 0.0)" in message
+    assert "(10.0, 11.0)" in message
+    assert "node 1" in message
+    assert "node 4" in message
+    assert "vmt_short_haul" in message

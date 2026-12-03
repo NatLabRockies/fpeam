@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-FPEAM
 """Tests for the EmissionFactorProvider ABC and TableProvider adapter."""
 
 import pytest

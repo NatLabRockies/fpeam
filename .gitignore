@@ -93,6 +93,14 @@ Untitled*.ipynb
 
 # FPEAM run output directory (keep out of repo)
 /prj_path/
+/analysis/softwarex_ammonia/reviewer-results/
+/paper/softwarex/*.aux
+/paper/softwarex/*.fdb_latexmk
+/paper/softwarex/*.fls
+/paper/softwarex/*.log
+/paper/softwarex/*.out
+/paper/softwarex/*.spl
+/tmp/
 
 # FPEAM generated outputs (run artifacts, not source)
 /src/FPEAM/data/outputs/full_run_*.csv

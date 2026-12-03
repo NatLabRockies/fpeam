@@ -1,0 +1,49 @@
+state,wind_speed_m_s,station_code,source_url
+Alabama,2.548,BHM,https://www.ncei.noaa.gov/pub/access/cebrequests/2023lcdannual/01202313BHM.pdf
+Arizona,2.950,PHX,https://www.ncei.noaa.gov/pub/access/cebrequests/2023lcdannual/01202313PHX.pdf
+Arkansas,3.040,LIT,https://www.ncei.noaa.gov/pub/access/cebrequests/2023lcdannual/01202313LIT.pdf
+California,2.682,SAC,https://www.ncei.noaa.gov/pub/access/cebrequests/2023lcdannual/01202313SAC.pdf
+Colorado,4.292,DEN,https://www.ncei.noaa.gov/pub/access/cebrequests/2023lcdannual/01202313DEN.pdf
+Connecticut,3.085,BDL,https://www.ncei.noaa.gov/pub/access/cebrequests/2023lcdannual/01202313BDL.pdf
+Delaware,3.532,ILG,https://www.ncei.noaa.gov/pub/access/cebrequests/2023lcdannual/01202313ILG.pdf
+Florida,3.129,MIA,https://www.ncei.noaa.gov/pub/access/cebrequests/2023lcdannual/01202313MIA.pdf
+Georgia,3.532,ATL,https://www.ncei.noaa.gov/pub/access/cebrequests/2023lcdannual/01202313ATL.pdf
+Idaho,3.263,BOI,https://www.ncei.noaa.gov/pub/access/cebrequests/2023lcdannual/01202313BOI.pdf
+Illinois,4.113,ORD,https://www.ncei.noaa.gov/pub/access/cebrequests/2023lcdannual/01202313ORD.pdf
+Indiana,4.157,IND,https://www.ncei.noaa.gov/pub/access/cebrequests/2023lcdannual/01202313IND.pdf
+Iowa,4.157,DSM,https://www.ncei.noaa.gov/pub/access/cebrequests/2023lcdannual/01202313DSM.pdf
+Kansas,4.649,ICT,https://www.ncei.noaa.gov/pub/access/cebrequests/2023lcdannual/01202313ICT.pdf
+Kentucky,3.442,SDF,https://www.ncei.noaa.gov/pub/access/cebrequests/2023lcdannual/01202313SDF.pdf
+Louisiana,3.398,MSY,https://www.ncei.noaa.gov/pub/access/cebrequests/2023lcdannual/01202313MSY.pdf
+Maine,3.219,PWM,https://www.ncei.noaa.gov/pub/access/cebrequests/2023lcdannual/01202313PWM.pdf
+Maryland,2.816,BWI,https://www.ncei.noaa.gov/pub/access/cebrequests/2023lcdannual/01202313BWI.pdf
+Massachusetts,4.605,BOS,https://www.ncei.noaa.gov/pub/access/cebrequests/2023lcdannual/01202313BOS.pdf
+Michigan,3.621,DTW,https://www.ncei.noaa.gov/pub/access/cebrequests/2023lcdannual/01202313DTW.pdf
+Minnesota,3.934,MSP,https://www.ncei.noaa.gov/pub/access/cebrequests/2023lcdannual/01202313MSP.pdf
+Mississippi,2.772,JAN,https://www.ncei.noaa.gov/pub/access/cebrequests/2023lcdannual/01202313JAN.pdf
+Missouri,3.710,STL,https://www.ncei.noaa.gov/pub/access/cebrequests/2023lcdannual/01202313STL.pdf
+Montana,4.560,BIL,https://www.ncei.noaa.gov/pub/access/cebrequests/2023lcdannual/01202313BIL.pdf
+Nebraska,4.336,OMA,https://www.ncei.noaa.gov/pub/access/cebrequests/2023lcdannual/01202313OMA.pdf
+Nevada,3.129,LAS,https://www.ncei.noaa.gov/pub/access/cebrequests/2023lcdannual/01202313LAS.pdf
+New Hampshire,2.146,CON,https://www.ncei.noaa.gov/pub/access/cebrequests/2023lcdannual/01202313CON.pdf
+New Jersey,4.023,EWR,https://www.ncei.noaa.gov/pub/access/cebrequests/2023lcdannual/01202313EWR.pdf
+New Mexico,3.755,ABQ,https://www.ncei.noaa.gov/pub/access/cebrequests/2023lcdannual/01202313ABQ.pdf
+New York,4.873,JFK,https://www.ncei.noaa.gov/pub/access/cebrequests/2023lcdannual/01202313JFK.pdf
+North Carolina,2.727,CLT,https://www.ncei.noaa.gov/pub/access/cebrequests/2023lcdannual/01202313CLT.pdf
+North Dakota,3.353,BIS,https://www.ncei.noaa.gov/pub/access/cebrequests/2023lcdannual/01202313BIS.pdf
+Ohio,3.353,CMH,https://www.ncei.noaa.gov/pub/access/cebrequests/2023lcdannual/01202313CMH.pdf
+Oklahoma,4.783,OKC,https://www.ncei.noaa.gov/pub/access/cebrequests/2023lcdannual/01202313OKC.pdf
+Oregon,3.040,PDX,https://www.ncei.noaa.gov/pub/access/cebrequests/2023lcdannual/01202313PDX.pdf
+Pennsylvania,3.710,PHL,https://www.ncei.noaa.gov/pub/access/cebrequests/2023lcdannual/01202313PHL.pdf
+Rhode Island,3.576,PVD,https://www.ncei.noaa.gov/pub/access/cebrequests/2023lcdannual/01202313PVD.pdf
+South Carolina,3.308,CHS,https://www.ncei.noaa.gov/pub/access/cebrequests/2023lcdannual/01202313CHS.pdf
+South Dakota,4.157,FSD,https://www.ncei.noaa.gov/pub/access/cebrequests/2023lcdannual/01202313FSD.pdf
+Tennessee,2.906,BNA,https://www.ncei.noaa.gov/pub/access/cebrequests/2023lcdannual/01202313BNA.pdf
+Texas,4.560,DFW,https://www.ncei.noaa.gov/pub/access/cebrequests/2023lcdannual/01202313DFW.pdf
+Utah,3.532,SLC,https://www.ncei.noaa.gov/pub/access/cebrequests/2023lcdannual/01202313SLC.pdf
+Virginia,3.219,RIC,https://www.ncei.noaa.gov/pub/access/cebrequests/2023lcdannual/01202313RIC.pdf
+Vermont,3.129,BTV,https://www.ncei.noaa.gov/pub/access/cebrequests/2023lcdannual/01202313BTV.pdf
+Washington,3.353,SEA,https://www.ncei.noaa.gov/pub/access/cebrequests/2023lcdannual/01202313SEA.pdf
+West Virginia,1.922,CRW,https://www.ncei.noaa.gov/pub/access/cebrequests/2023lcdannual/01202313CRW.pdf
+Wisconsin,4.202,MKE,https://www.ncei.noaa.gov/pub/access/cebrequests/2023lcdannual/01202313MKE.pdf
+Wyoming,4.828,CYS,https://www.ncei.noaa.gov/pub/access/cebrequests/2023lcdannual/01202313CYS.pdf

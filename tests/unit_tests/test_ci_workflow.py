@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-FPEAM
 """Regression test: CI must not depend on gitignored, toolkit-managed local files.
 
 `test_repo.sh`, `pyproject.toml`, `AGENTS.md`, `ai_context/`, etc. are agent-workflow
@@ -28,6 +29,15 @@ LOCAL_ONLY_REFERENCES = (
 
 
 class CIWorkflowAlignmentTest(unittest.TestCase):
+    def test_ci_runs_for_public_release_branches(self):
+        workflow_text = WORKFLOW_PATH.read_text(encoding="utf-8")
+        self.assertIn('branches: [dev, master, main, "release/**"]', workflow_text)
+
+    def test_ci_runs_on_private_default_branch(self):
+        workflow_text = WORKFLOW_PATH.read_text(encoding="utf-8")
+
+        self.assertIn("branches: [dev, master, main]", workflow_text)
+
     def test_ci_does_not_reference_gitignored_local_files(self):
         workflow_text = WORKFLOW_PATH.read_text(encoding="utf-8")
         for reference in LOCAL_ONLY_REFERENCES:
@@ -44,6 +54,26 @@ class CIWorkflowAlignmentTest(unittest.TestCase):
         workflow_text = WORKFLOW_PATH.read_text(encoding="utf-8")
         for task in ("pixi run format-check", "pixi run lint", "pixi run test"):
             self.assertIn(task, workflow_text)
+
+    def test_ci_covers_linux_and_macos(self):
+        workflow_text = WORKFLOW_PATH.read_text(encoding="utf-8")
+        self.assertIn("ubuntu-latest", workflow_text)
+        self.assertIn("macos-14", workflow_text)
+        self.assertIn("matrix.os", workflow_text)
+
+    def test_ci_fetches_county_geometry_before_packaging(self):
+        workflow_text = WORKFLOW_PATH.read_text(encoding="utf-8")
+        self.assertIn("lfs: true", workflow_text)
+
+    def test_ci_builds_and_runs_the_installed_artifact(self):
+        workflow_text = WORKFLOW_PATH.read_text(encoding="utf-8")
+        for command in (
+            "python -m build --sdist --wheel",
+            "pip install --no-deps",
+            "fpeam --version",
+            "fpeam --example",
+        ):
+            self.assertIn(command, workflow_text)
 
 
 if __name__ == "__main__":

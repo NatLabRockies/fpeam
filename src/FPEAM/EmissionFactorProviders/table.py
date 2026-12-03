@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-FPEAM
 """TableProvider — wraps existing static CSV-based emission factors.
 
 This provider is a thin adapter that makes the existing EmissionFactor /

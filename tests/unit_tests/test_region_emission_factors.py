@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-FPEAM
 """Tests for region-keyed emission factors (Phase 1 of dynamic EF roadmap).
 
 Covers:
@@ -16,8 +17,15 @@ from FPEAM.IO import load_configs, _resource_path, CONFIG_FOLDER
 
 
 @pytest.fixture(scope="module")
-def ef_config():
-    return load_configs(_resource_path("%s/run_config.ini" % CONFIG_FOLDER))
+def ef_config(tmp_path_factory):
+    loaded = load_configs(
+        _resource_path("%s/run_config.ini" % CONFIG_FOLDER),
+        _resource_path("%s/emissionfactors.ini" % CONFIG_FOLDER),
+    )
+    config = loaded["emissionfactors"]
+    config["scenario_name"] = loaded["run_config"]["scenario_name"]
+    config["project_path"] = str(tmp_path_factory.mktemp("region-emissionfactors-output"))
+    return config
 
 
 def _equipment():
@@ -263,6 +271,44 @@ corn grain,nitrogen,anhydrous ammonia,1.0
 
 class TestDynamicProviderWiring:
     """Ammonia-fertilizer dynamic provider wired end-to-end through EmissionFactors."""
+
+    def test_shared_fertilizer_is_counted_once_per_feedstock(self, ef_config):
+        equip = _equipment()
+        prod = _production_two_regions()
+        equip = Equipment(df=pd.concat([equip, equip.assign(feedstock="wheat")]))
+        prod = Production(df=pd.concat([prod, prod.assign(feedstock="wheat")]))
+        ef = _make_ef_with_provider(
+            ef_config,
+            equip,
+            prod,
+            "ammonia_fertilizer",
+            dist_csv=_AMMONIA_DISTRIBUTION_CSV + "wheat,nitrogen,anhydrous ammonia,0.5\n",
+        )
+        by_feedstock = ef.results.groupby("feedstock").pollutant_amount.sum()
+        assert len(ef.results) == 4
+        assert by_feedstock.to_dict() == pytest.approx({"corn grain": 12.0, "wheat": 6.0})
+
+    def test_uncovered_county_uses_configured_reference(self, ef_config, tmp_path):
+        params = tmp_path / "params.csv"
+        params.write_text(
+            "resource_subtype,base_rate_nh3,t_ref_c,w_ref_m_s,ph_ref\n"
+            "anhydrous ammonia,0.04,23,4,6.5\n",
+            encoding="utf-8",
+        )
+        config = ef_config.copy()
+        config["provider_params"] = str(params)
+        ef = _make_ef_with_provider(
+            config,
+            _equipment(),
+            _production_two_regions(),
+            "ammonia_fertilizer",
+            dist_csv=_AMMONIA_DISTRIBUTION_CSV,
+            geophysical_context_csv="region,temperature_c,wind_speed_m_s,soil_ph\n"
+            "REGION_A,23,4,6.5\n",
+        )
+        assert ef.results.groupby("region_production").pollutant_amount.sum().to_dict() == (
+            pytest.approx({"REGION_A": 4.0, "REGION_B": 8.0})
+        )
 
     def test_ammonia_fertilizer_provider_runs_without_error(self, ef_config):
         """Configuring provider=ammonia_fertilizer no longer raises NotImplementedError."""

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-FPEAM
 from importlib.resources import files as _pkg_files
 from configobj import ConfigObj, ConfigObjError
 
@@ -50,7 +51,7 @@ class Module(object):
             str(_pkg_files("FPEAM").joinpath("%s/%s.ini" % (IO.CONFIG_FOLDER, self.__name__)))
         )[self.__name__]
         _config.merge(value)
-        LOGGER.debug("%s _config: %s" % (self.__name__, _config))
+        LOGGER.debug("%s _config: %s" % (self.__name__, utils.redact_config(_config)))
 
         # validate config
         _config = utils.validate_config(config=_config, spec=self._configspec)
@@ -68,28 +69,21 @@ class Module(object):
         for _k, _v in _config["extras"].items():
             LOGGER.warning("%s config has extra value: {%s: %s}" % (self.__name__, _k, _v))
 
-        _error = False  # validate fails when there are subsections and we need subsections or need
-        # to rewrite code to not expect subsections. Previous versions of the config
-        # files didn't have subsections properly implemented so anything that was in
-        # a subsection wasn't getting passed around and was automatically replaced
-        # with the default values when it got to this validation step
-        try:
-            assert not _error
-        except AssertionError:
+        if _error:
             raise ConfigObjError("malformed config for %s; see output" % self.__name__)
-        else:
-            LOGGER.debug("validated %s config" % (self.__name__,))
-            self._config = _config["config"]
+
+        LOGGER.debug("validated %s config" % (self.__name__,))
+        self._config = _config["config"]
 
     @staticmethod
     def _set_conversions():
         # @TODO: load from file so users can add additional conversions
         _conversions = dict()
         _conversions["tonne"] = dict()
-        _conversions["tonne"]["ton"] = 0.907018474  # 1 ton = 0.91 tonnes
+        _conversions["tonne"]["ton"] = 1.10231131
 
         _conversions["ton"] = dict()
-        _conversions["ton"]["pound"] = 1.0 / 2000.0  # 1 ton = 2000 lbs
+        _conversions["ton"]["pound"] = 2000.0
 
         _conversions["mile"] = dict()
         _conversions["mile"]["kilometer"] = 1.60934
@@ -99,7 +93,7 @@ class Module(object):
 
         _conversions["gram"] = dict()
         _conversions["gram"]["pound"] = 0.002204623
-        _conversions["gram"]["ton"] = 0.000001102
+        _conversions["gram"]["ton"] = 0.00000110231131
 
         return _conversions
 

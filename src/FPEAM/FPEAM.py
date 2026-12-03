@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-FPEAM
 import os
 import tempfile
 from collections.abc import Iterable
@@ -13,6 +14,7 @@ from . import Data
 from . import utils
 from .IO import CONFIG_FOLDER, load_configs
 from .Router import Router
+from .loss_factors import aggregate_remaining_fraction
 
 LOGGER = utils.logger(name=__name__)
 
@@ -20,7 +22,7 @@ LOGGER = utils.logger(name=__name__)
 class FPEAM(object):
     """Base class to hold shared information"""
 
-    __version__ = "2.5.0"
+    __version__ = "2.6.0"
 
     MODULES = {
         "emissionfactors": EngineModules.EmissionFactors,
@@ -244,16 +246,6 @@ class FPEAM(object):
         # time (or accessing self.production after run()) raises KeyError.
         _prod = self.production.copy()
 
-        # preprocess the feedstock loss factor dataset to obtain factors
-        # that can be used to calculate delivered feedstock amounts.
-        # Work on a copy so self.feedstock_loss_factors is not mutated.
-        _loss_factors = self.feedstock_loss_factors.copy()
-
-        # turn the loss factors into remaining fraction
-        _loss_factors = _loss_factors.assign(
-            dry_matter_remaining=1 - _loss_factors["dry_matter_loss"]
-        )
-
         # calculate separate data frame including only loss factors associated
         # with on-farm (pre-farm-gate) activities.
         # The bundled feedstock_loss_factors.csv uses the stage name 'farm gate'
@@ -268,26 +260,6 @@ class FPEAM(object):
             "field drying",
             "on farm transport",
         }
-        _loss_factors_farmgate = _loss_factors[
-            _loss_factors.supply_chain_stage.isin(_farmgate_stages)
-        ]
-
-        # calculate total remaining fraction by feedstock by multiplying
-        # the remaining fractions; select numeric columns only to avoid
-        # pandas 2.x TypeError on string columns
-        _loss_factors = (
-            _loss_factors[["feedstock", "dry_matter_remaining"]]
-            .groupby(["feedstock"], as_index=False)
-            .prod(numeric_only=True)[["feedstock", "dry_matter_remaining"]]
-        )
-
-        # calculate total remaining fraction at farm gate
-        _loss_factors_farmgate = (
-            _loss_factors_farmgate[["feedstock", "dry_matter_remaining"]]
-            .groupby(["feedstock"], as_index=False)
-            .prod(numeric_only=True)[["feedstock", "dry_matter_remaining"]]
-        )
-
         # subset the feedstock production df by which feedstock measures
         # will be used in normalizing pollutant amounts
         # @TODO turn this into user input via a config file
@@ -311,12 +283,31 @@ class FPEAM(object):
 
         # create a copy of prod to which the feedstock loss factors will be
         # applied to calculate the 'delivered' feesdtock measure type
-        _prod_losses = _prod_filtered[_prod_filtered.feedstock_measure == "production"]
-        _prod_losses_farmgate = _prod_losses
+        _prod_losses = _prod_filtered[_prod_filtered.feedstock_measure == "production"].copy()
+        _prod_losses_farmgate = _prod_losses.copy()
+
+        _loss_factors = aggregate_remaining_fraction(
+            self.feedstock_loss_factors,
+            feedstocks=_prod_losses["feedstock"],
+            context="supply-chain",
+        )
+        _loss_factors_farmgate = aggregate_remaining_fraction(
+            self.feedstock_loss_factors,
+            feedstocks=_prod_losses_farmgate["feedstock"],
+            stages=_farmgate_stages,
+            context="farm-gate",
+        )
 
         # merge with the loss factor dataframes
-        _prod_losses = _prod_losses.merge(_loss_factors, on="feedstock")
-        _prod_losses_farmgate = _prod_losses_farmgate.merge(_loss_factors_farmgate, on="feedstock")
+        _prod_losses = _prod_losses.merge(
+            _loss_factors, on="feedstock", how="left", validate="many_to_one"
+        )
+        _prod_losses_farmgate = _prod_losses_farmgate.merge(
+            _loss_factors_farmgate,
+            on="feedstock",
+            how="left",
+            validate="many_to_one",
+        )
 
         # recalculate the feedstock amounts to account for losses
         _prod_losses["feedstock_amount"] = (

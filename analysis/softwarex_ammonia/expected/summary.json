@@ -1,0 +1,41 @@
+{
+  "analysis": "CONUS corn-grain ammonia volatilization-rate application",
+  "county_count": 2796,
+  "county_rate_lb_nh3_per_lb_n": {
+    "first_quartile": 0.019057680247387,
+    "maximum": 0.15742782856531,
+    "maximum_to_minimum_ratio": 21.022505208097,
+    "mean": 0.02877859462255,
+    "median": 0.024700518986114,
+    "minimum": 0.007488537974279,
+    "standard_deviation": 0.01531387090911,
+    "third_quartile": 0.03438450294315
+  },
+  "fertilizer_distribution_sum": 0.99,
+  "input_domain": {
+    "soil_ph_above_model_domain": 1,
+    "soil_ph_below_model_domain": 1078,
+    "soil_ph_maximum": 8.6184004809675,
+    "soil_ph_minimum": 3.5362276982172,
+    "temperature_c_above_reported_domain": 7,
+    "temperature_c_maximum": 30.644444444444,
+    "temperature_c_minimum": 10.811111111111,
+    "wind_speed_m_s_maximum": 4.873,
+    "wind_speed_m_s_minimum": 1.922
+  },
+  "log_variance_share": {
+    "soil_ph": 0.63727448665001,
+    "temperature": 0.32653391368145,
+    "wind_speed": 0.036191599668541
+  },
+  "notes": [
+    "Rates are lb NH3 per lb nitrogen applied, not NH3-N fractions.",
+    "Soil pH is clamped to the Zhan et al. (2021) domain of 5.5 to 8.6.",
+    "Temperature is not clamped; the warmest county means extrapolate beyond the reported 29 C domain.",
+    "The source fertilizer subtype shares sum to 0.99 and are not renormalized.",
+    "This application demonstrates deterministic spatial differentiation; it is not validation against measured fluxes or an emissions inventory."
+  ],
+  "production_county_count": 2428,
+  "production_weighted_mean_lb_nh3_per_lb_n": 0.0316222,
+  "reference_mix_rate_lb_nh3_per_lb_n": 0.0316222
+}
